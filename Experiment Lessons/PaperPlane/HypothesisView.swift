@@ -1,5 +1,5 @@
 //
-//  Hypothesis.swift
+//  HypothesisView.swift
 //  AeroLab
 //
 //  Created by Pranav on 01/01/2026.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct Hypothesis: View {
+struct HypothesisView: View {
     @Binding var path: NavigationPath
     @EnvironmentObject var progressManager: ProgressManager
 
@@ -17,7 +17,7 @@ struct Hypothesis: View {
             projectTitle: "Paper Plane Experiment",
             totalScreens: 7,
             currentScreenIndex: 2,
-            title: "Using Flight Lab",
+            title: "Hypothesising",
             showCard: true,
             onContinue: {
                 path.append("DataSourceView")
@@ -28,19 +28,29 @@ struct Hypothesis: View {
 
         ) {
             Text("""
-                In order to fully make advantage of Flight Lab, below is a set of instructions that describe the process on using this feature.
+                Every experiment starts with a question. Good questions are specific, testable, and test a relationship not a result.
                 
-                1) Select a data source - choose between inputting your own flight experiment data (gathered from the paper plane experiment), or generating a set of sample data. Skip ahead to step 5 if you are generating a set of sample data.
+                An example of a poor hypothesis question:
+                "Which plane flies best?"
                 
-                2) Select your independent and dependent variables.
+                What quantifies best? Is it the distance it travels, how elegent it flies, the maximum height it reaches, whether it flies in a straight line, how fast it flies, etc. 
                 
-                3) Select your measurement uncertainty.
+                A good hypothesis question:
+                "How does the wingspan of an aircraft affect its horizontal flight distance?"
                 
-                4) Make any last modifications.
+                This question is specific, and tests the relationship between two variables only - the wingspan and the horizontal distance. The thing we are changing is the wingspan, so this is the independent variable. The dependent variable is the horizontal flight distance as it physically depends on the plane's wingspan. One example of a controlled variable would be the aircraft's mass, as changing this would invalidate the experiment because multiple variables are being changed simultaneously.
                 
-                5) (Optional) Customise the graph with colours and chart type.
+                In this experiment, you will plan, hypothesise, and carry out your own paper plane experiment, whilst collecting data, measuring uncertainties, and taking repeats.
                 
-                6) View it in AR.
+                Starting with the plan, what do you want to test? Remember, every experiment starts with a question.
+                
+                Some starting ideas:
+                How does the wingspan of an aircraft affect its horizontal flight distance?
+                How does the wingspan of an aircraft affect its flight time?
+                How does an aircraft's mass affect its horizontal flight distance?
+                How does an aircarft's launch angle affect its horizontal flight distance?
+                
+                These are some example ideas, however you are free to (and encouraged to) create your own.
                 """)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(Color.colorGunMetal)
@@ -54,7 +64,7 @@ struct Hypothesis: View {
 
 #Preview {
     NavigationStack {
-        Hypothesis(
+        HypothesisView(
             path: .constant(NavigationPath())
         )
         .environmentObject(ProgressManager.shared)

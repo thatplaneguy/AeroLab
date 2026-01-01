@@ -135,7 +135,7 @@ class BadgeManager: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             self.isShowingBanner = false
             self.activeBanner = nil
-            self.processQueue()   // show next one
+            self.processQueue()
         }
     }
 

@@ -38,8 +38,10 @@ struct ExperimentEndView: View {
                 .multilineTextAlignment(.leading)
                 .lineSpacing(5)
                 .padding(.vertical, 5)
-            
         }
+		.onAppear {
+			BadgeManager.shared.unlockBadge(withTitle: "Completed First Experiment")
+		}
     }
 }
 
