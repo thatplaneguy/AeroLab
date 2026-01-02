@@ -19,6 +19,9 @@ class ProgressManager: ObservableObject {
     @Published var currentExperimentData: ExperimentData?
     @Published var generatedGraphSettings: [UUID: GraphCustomizationModel] = [:]
 
+    @Published var manualExperiments: [ExperimentData] = []
+
+
     
     private let saveURL: URL
 
@@ -38,6 +41,7 @@ class ProgressManager: ObservableObject {
     func resetAllProgress() {
         lessonProgress = [:]
         quizScores = [:]
+        manualExperiments = []
         save()
     }
 
@@ -70,9 +74,7 @@ class ProgressManager: ObservableObject {
     func clearCurrentExperiment() {
         currentExperimentData = nil
     }
-    
 
-    
     /// Returns true if the quiz has already been completed
     func hasCompletedQuiz(for lesson: String) -> Bool {
         quizScores[lesson] != nil
@@ -104,7 +106,8 @@ class ProgressManager: ObservableObject {
         do {
             let payload = PersistedData(
                 lessonProgress: lessonProgress,
-                quizScores: quizScores
+                quizScores: quizScores,
+                manualExperiments: manualExperiments
             )
             let data = try JSONEncoder().encode(payload)
             try data.write(to: saveURL)
@@ -120,15 +123,18 @@ class ProgressManager: ObservableObject {
             let decoded = try JSONDecoder().decode(PersistedData.self, from: data)
             lessonProgress = decoded.lessonProgress
             quizScores = decoded.quizScores
+            manualExperiments = decoded.manualExperiments
         } catch {
             lessonProgress = [:]
             quizScores = [:]
+            manualExperiments = []
         }
     }
 
     private struct PersistedData: Codable {
         let lessonProgress: [String: Double]
         let quizScores: [String: Double]
+        let manualExperiments: [ExperimentData]
     }
 
 }

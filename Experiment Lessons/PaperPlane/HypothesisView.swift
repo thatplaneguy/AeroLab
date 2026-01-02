@@ -15,12 +15,12 @@ struct HypothesisView: View {
         LessonContainer(
             path: $path,
             projectTitle: "Paper Plane Experiment",
-            totalScreens: 7,
+            totalScreens: 5,
             currentScreenIndex: 2,
             title: "Hypothesising",
             showCard: true,
             onContinue: {
-                path.append("DataSourceView")
+                path.append("ExperimentView")
             },
             onPrevious: {
                 path.removeLast()
@@ -51,6 +51,8 @@ struct HypothesisView: View {
                 How does an aircarft's launch angle affect its horizontal flight distance?
                 
                 These are some example ideas, however you are free to (and encouraged to) create your own.
+                
+                Once you have thought of a hypothesis question, think about what the independent and dependent variables should be. 
                 """)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(Color.colorGunMetal)

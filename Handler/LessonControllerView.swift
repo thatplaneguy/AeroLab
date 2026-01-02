@@ -152,6 +152,12 @@ struct NavigationRouter: View {
 
             case "Hypothesis":
                 HypothesisView(path: $path)
+            case "ExperimentView":
+                ExperimentView(path: $path)
+            case "DataEntryView":
+                DataEntryView(path: $path)
+            case "ReflectionView":
+                ReflectionView(path: $path)
 
 			default:
 				Text("Unknown view: \(destination)")

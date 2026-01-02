@@ -30,8 +30,8 @@ final class SampleDataGenerator {
 
         return ExperimentData(
             source: .generated,
-            independent: scenario.independent,
-            dependent: scenario.dependent,
+            independent: scenario.independent.displayName,
+            dependent: scenario.dependent.displayName,
             points: points,
             regressionType: scenario.regressionType 
         )

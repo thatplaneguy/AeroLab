@@ -47,7 +47,7 @@ struct PickerView: View {
     @State private var currentPage: Int = 0
     @State private var swipeProgress: CGFloat = 0
     @State private var pageHeights: [Int: CGFloat] = [:]
-    
+    @State var selectedExperimentIndex = 0
     private let totalPages = 3
     private let scale: CGFloat = 0.96
     
@@ -148,52 +148,69 @@ struct PickerView: View {
     
     // MARK: - Manual Card
     private var manualCard: some View {
-        VStack(spacing: 16) {
-            
-            TabView(selection: $currentPage) {
-                page(
-                    title: "Uncertainty",
-                    options: ["Option 1", "Option 2", "Option 3"],
-                    isLast: false
-                )
-                .tag(0)
-                .readHeight { pageHeights[0] = $0 }
-                
-                page(
-                    title: "Page 2",
-                    options: ["Option 4", "Option 5", "Option 6"],
-                    isLast: false
-                )
-                .tag(1)
-                .readHeight { pageHeights[1] = $0 }
-                
-                page(
-                    title: "Custom Values",
-                    options: ["Field 1", "Field 2", "Field 3"],
-                    isLast: true
-                )
-                .tag(2)
-                .readHeight { pageHeights[2] = $0 }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: interpolatedHeight)
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        swipeProgress = -value.translation.width / UIScreen.main.bounds.width
+        // Get all manual experiments sorted by UUID
+        let experiments = ProgressManager.shared.manualExperiments
+
+        return VStack(spacing: 4) {
+            Text("Manual Experiment Data")
+                .font(.headline.bold())
+                .foregroundColor(textColor)
+                .padding(.horizontal)
+
+            if experiments.isEmpty {
+                Text("No paper plane experiments were found. Please complete the experiment.")
+                    .font(.subheadline)
+                    .foregroundColor(textColor.opacity(0.7))
+                    .multilineTextAlignment(.center)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    // Picker to select experiment
+                    Picker("Select Experiment", selection: $selectedExperimentIndex) {
+                        ForEach(0..<experiments.count, id: \.self) { index in
+                            let exp = experiments[index]
+                            Text("\(exp.independent) against \(exp.dependent)")
+                                .fontWeight(index == selectedExperimentIndex ? .bold : .regular)
+                                .tag(index)
+                        }
                     }
-                    .onEnded { _ in swipeProgress = 0 }
-            )
-            
-            HStack(spacing: 6) {
-                ForEach(0..<totalPages, id: \.self) { index in
-                    Circle()
-                        .fill(accentColor)
-                        .frame(width: 8, height: 8)
-                        .scaleEffect(dotScale(index))
-                        .opacity(dotOpacity(index))
+                    .pickerStyle(.menu)
+                    Divider()
+                        .padding(.bottom,3)
+
+                    // Display info for selected experiment
+                    let selectedExp = experiments[selectedExperimentIndex]
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Independent Variable: \(selectedExp.independent)")
+                            .font(.subheadline)
+                            .foregroundColor(textColor.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                        Text("Dependent Variable: \(selectedExp.dependent)")
+                            .font(.subheadline)
+                            .foregroundColor(textColor.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                        Text("Data Points: \(selectedExp.points.count)")
+                            .font(.subheadline)
+                            .foregroundColor(textColor.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal)
                 }
+                .padding()
+                .cornerRadius(12)
+
             }
+
+            Button(action: {
+                if !experiments.isEmpty {
+                    let selectedExp = experiments[selectedExperimentIndex]
+                    onDataReady(selectedExp)
+                }
+            }) {
+                Text("Confirm Selection")
+            }
+            .cardButton(accentColor)
+            .disabled(experiments.isEmpty) // grey out if no experiments
+            .opacity(experiments.isEmpty ? 0.5 : 1.0)
         }
         .padding(.vertical, 22)
         .padding(.horizontal, 16)
@@ -202,11 +219,9 @@ struct PickerView: View {
         .shadow(color: .black.opacity(0.14), radius: 12, x: 0, y: 6)
         .padding(.horizontal, 12)
         .scaleEffect(scale)
-        .animation(
-            .spring(response: 0.45, dampingFraction: 0.9),
-            value: interpolatedHeight
-        )
     }
+
+
     
     // MARK: - Height Interpolation
     private var interpolatedHeight: CGFloat {
@@ -399,8 +414,8 @@ struct PickerPreviewHarness: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Source: \(data.source.rawValue)")
-                    Text("Independent: \(data.independent.displayName)")
-                    Text("Dependent: \(data.dependent.displayName)")
+                    Text("Independent: \(data.independent)")
+                    Text("Dependent: \(data.dependent)")
                     Text("Points: \(data.points.count)")
                 }
                 .font(.caption)

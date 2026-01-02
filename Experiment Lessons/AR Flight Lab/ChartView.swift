@@ -97,8 +97,8 @@ struct ChartView: View {
             errorBars: errorBars,
             xDomain: xMin...xMax,
             yDomain: yMin...yMax,
-            xLabel: experimentData.independent.displayName,
-            yLabel: experimentData.dependent.displayName
+            xLabel: experimentData.independent,
+            yLabel: experimentData.dependent
         )
     }
 

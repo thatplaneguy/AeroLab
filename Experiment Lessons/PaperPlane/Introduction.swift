@@ -16,7 +16,7 @@ struct Introduction: View {
 		LessonContainer(
 			path: $path,
 			projectTitle: project.title,
-			totalScreens: 7,
+			totalScreens: 5,
 			currentScreenIndex: 1,
 			title: "Introduction to Experimenting",
 			showCard: true,

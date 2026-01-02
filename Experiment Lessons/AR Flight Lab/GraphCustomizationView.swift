@@ -214,15 +214,31 @@ struct GraphCustomizationView: View {
                         // MARK: Save Graph
                         VStack(spacing: 16) {
 
-                            CustomCard(
-                                title: "Show hints",
-                                description: "Toggle to show hints",
-                                icon: "square.and.arrow.down"
-                            ) {
-                                SwiftUI.Toggle("", isOn: $customization.saveGraph)
-                                    .labelsHidden()
-                                    .toggleStyle(SwitchToggleStyle(tint: accentColor))
+                            // MARK: - Regression Line Type (Manual Only)
+                            if experimentData.source == .manual {
+                                CustomCard(
+                                    title: "Regression Line Type",
+                                    description: "Choose the regression line you'd like to use. You can change this value by returning back here later.",
+                                    icon: "square.and.arrow.down"
+                                ) {
+                                    Picker("Line Type", selection: Binding(
+                                        get: {
+                                            ProgressManager.shared.manualExperiments.last!.regressionType
+                                        },
+                                        set: { newType in
+                                            ProgressManager.shared.manualExperiments[ProgressManager.shared.manualExperiments.count - 1].regressionType = newType
+                                        }
+                                    )) {
+                                        Text("Linear").tag(RegressionType.linear)
+                                        Text("Parabolic").tag(RegressionType.parabolic)
+                                        Text("Sinusoidal").tag(RegressionType.sinusoidal)
+                                    }
+                                    .pickerStyle(.menu)
+                                    .foregroundStyle(accentColor)
+                                }
+                                .transition(.opacity.combined(with: .slide))
                             }
+
 
                             Button {
                                 ProgressManager.shared.generatedGraphSettings[experimentData.id] = customization

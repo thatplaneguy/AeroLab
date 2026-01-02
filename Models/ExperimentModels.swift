@@ -70,8 +70,8 @@ enum RegressionType: String, Codable {
 struct ExperimentData: Codable {
     let id = UUID()
     let source: DataSourceType
-    let independent: Variable
-    let dependent: Variable
+    let independent: String
+    let dependent: String
     let points: [DataPoint]
-    let regressionType: RegressionType
+    var regressionType: RegressionType
 }
