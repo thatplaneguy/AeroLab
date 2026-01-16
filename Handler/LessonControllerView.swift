@@ -34,6 +34,9 @@ struct LessonControllerView: View {
 			case "Lesson 1: Basic Data Analysis":
 				DataView(project: project, path: $path)
 
+            case "Lesson 2: Forming Conclusions":
+                RawDataView(project: project, path: $path)
+
 			case "AR Flight Lab":
 				IntroView(project: project, path: $path)
 					.onAppear {

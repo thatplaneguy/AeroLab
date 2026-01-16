@@ -10,7 +10,6 @@ import SwiftUI
 struct OnboardingView: View {
     @State private var currentPage = 0
     @AppStorage("isDarkMode") private var isDarkMode: Bool = false
-    
     let pages: [OnboardingPage]
     
     var body: some View {
@@ -115,7 +114,7 @@ struct OnboardingView: View {
                             .font(.system(size: geo.size.height * 0.022, weight: .heavy))
                             .foregroundColor(.white)
                             .frame(width: geo.size.width * 0.7, height: geo.size.height * 0.1)
-                            .background(Color.colorBlue)
+                            .background(Color.blue)
                             .clipShape(Capsule())
                             .shadow(color: Color.colorBlue.opacity(0.6), radius: 10, x: 0, y: 0)
                     }
@@ -176,7 +175,10 @@ struct OnboardingView: View {
             snapshot?.alpha = 0
         }, completion: { _ in
             snapshot?.removeFromSuperview()
+            //hasLaunchedBefore = true
         })
+
+
     }
 
 

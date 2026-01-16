@@ -183,10 +183,16 @@ struct HomeView: View {
                                 .foregroundStyle(textColor)
                         }
 
-                        Text(" ")
-                            .font(.headline)
-                            .bold()
-                            .foregroundColor(textColor)
+                        Button(action: {
+
+                        })
+                        {
+                            Text("Start Onboarding")
+                                .font(.headline)
+                                .bold()
+                                .foregroundColor(textColor)
+
+                        }
                     }
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -46,7 +46,7 @@ struct DataEntryView: View {
 
                 // ✅ Show completion message if saved
                 if dataSaved {
-                    Text("Your experiment data has been saved. Should you wish to visualise this data as a graph, you can do so by viewing the AR Flight Lab lesson.")
+                    Text("Your experiment data has been saved. Should you wish to visualise this data as a graph, you can do so by viewing the AR Flight Lab lesson.\n Your data will not be saved if  you did not appropriately fill out the table.")
                         .fontWeight(.semibold)
                         .padding()
                 } else {

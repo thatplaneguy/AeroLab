@@ -13,6 +13,8 @@ struct LaunchView: View {
     @State private var planeOffset: CGFloat = 0
     @AppStorage("isDarkMode") private var isDarkMode: Bool = false
     @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore: Bool = false
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+
     var forceOnboarding: Bool = false
 
 

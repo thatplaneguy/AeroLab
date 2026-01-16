@@ -38,13 +38,13 @@ struct ReflectionView: View {
             Text("""
                 Congratulations! You have completed the experiment. 
 
-                Take a moment to reflect on what you learned from planning, carrying out, and analyzing your paper plane experiment.
+                Take a moment to reflect on what you learned from planning, carrying out, and analyzing your very own paper plane experiment.
 
                 Ask yourself:
-                • Did your hypothesis match the results?
-                • What trends did you observe between the independent and dependent variables?
-                • Were there any surprises or anomalies in your data?
-                • How could you improve the experiment next time?
+                - Did your hypothesis match the results?
+                - What trends did you observe between the independent and dependent variables?
+                - Were there any surprises or anomalies in your data?
+                - How could you improve the experiment next time?
 
                 You can now view your data visually in the Graph section and explore your flights in the AR Flight Lab. Think about how these insights might apply to real-world aeronautical scenarios.
 

@@ -47,9 +47,9 @@ struct ARChartContainer: UIViewRepresentable {
             entity.position = [graphWidth / 2, graphHeight / 2 + 0.01, 0]
             chartRoot.addChild(entity)
             
-            // =====================================================
-            // SIDE CARDS (FIXED EDGE-TO-EDGE PADDING)
-            // =====================================================
+
+            // SIDE CARDS (FIXED FINALLY)
+
             let baseCard = try ModelEntity.loadModel(contentsOf: url)
             
             // Left card
@@ -64,9 +64,9 @@ struct ARChartContainer: UIViewRepresentable {
             rightCard.position = [(graphWidth / 2) + ((2 + 1.5 + 0.3) / 7.2), graphHeight / 2 + 0.01, 0]
             chartRoot.addChild(rightCard)
             
-            // =====================
+
             // TEXT
-            // =====================
+
             
             let leftText = makeLabel(
             """

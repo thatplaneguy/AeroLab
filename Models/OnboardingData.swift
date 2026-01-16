@@ -16,7 +16,7 @@ let onboardingPages: [OnboardingPage] =
         title: "Welcome to AeroLab",
         description: "Explore the skies and understand how flight works, from satellites orbiting Earth to paper planes on your desk.",
         tip: "Use the buttons to navigate.",
-        tipIcon: "arrow.left.and.right",
+        tipIcon: "button.horizontal.top.press",
         tipBackgroundColor: Color(red: 0.95, green: 0.97, blue: 1.0),
         tipIconColor: Color.blue,
         mockupView: AnyView(

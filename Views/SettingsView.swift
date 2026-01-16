@@ -158,7 +158,7 @@ struct SettingsView: View
         
     }
     
-    private func reloadLaunchView(preserveSettings: Bool) {
+    public func reloadLaunchView(preserveSettings: Bool) {
         hasLaunchedBefore = false
         
         if let window = UIApplication.shared.connectedScenes

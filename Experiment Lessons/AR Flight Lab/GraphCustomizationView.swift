@@ -238,7 +238,11 @@ struct GraphCustomizationView: View {
                                 }
                                 .transition(.opacity.combined(with: .slide))
                             }
-
+                            else
+                            {
+                                CustomCard(title: "Confirm Settings", description: "Click the launch button to start. Camera permission is necessary to proceed.", icon: "arkit") {}
+                                    .transition(.opacity.combined(with: .slide))
+                            }
 
                             Button {
                                 ProgressManager.shared.generatedGraphSettings[experimentData.id] = customization
