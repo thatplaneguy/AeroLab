@@ -13,15 +13,43 @@ struct LaunchView: View {
     @State private var planeOffset: CGFloat = 0
     @AppStorage("isDarkMode") private var isDarkMode: Bool = false
     @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore: Bool = false
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
-
     var forceOnboarding: Bool = false
+    @State private var onboardingID = UUID()
+    @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
+    @Environment(\.colorScheme) private var colorScheme
+
+
+    private var currentPalette: ThemePalette {
+        ThemeManager.themes[lessonThemeColor] ?? ThemeManager.themes["default"]!
+    }
+
+    private var surfaceColor: Color {
+        currentPalette.surfaceLight
+    }
+
+
+    private var accentGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                surfaceColor.opacity(0.55),
+                surfaceColor.opacity(0.95)
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
+
 
 
     var body: some View {
         GeometryReader { geo in
+            let safeWidth = geo.size.width
+            let safeHeight = geo.size.height
+
             ZStack {
-                Color.white.ignoresSafeArea()
+                Color.white
+                    .ignoresSafeArea(edges: .all)
 
                 if !isLaunched {
                     // Splash animation
@@ -44,7 +72,7 @@ struct LaunchView: View {
                                 }
 
                             Text("AeroLab")
-                                .font(.system(size: geo.size.width * 0.1))
+                                .font(.system(size: safeWidth * 0.1))
                                 .fontWeight(.heavy)
                                 .multilineTextAlignment(.center)
                                 .foregroundColor(.colorGunMetalHeadline)
@@ -52,18 +80,45 @@ struct LaunchView: View {
                         Spacer()
 
                         ZStack(alignment: .leading) {
+                            // Track
                             Capsule()
                                 .fill(Color.gray.opacity(0.2))
-                                .frame(height: 8)
-                                .shadow(color: Color.black.opacity(0.1), radius: 3, x: 0, y: 2)
+                                .frame(height: 9)
+                                .shadow(
+                                    color: Color.black.opacity(0.12),
+                                    radius: 6,
+                                    y: 2
+                                )
 
+                            // Fill
                             Capsule()
-                                .fill(LinearGradient(gradient: Gradient(colors: [.colorSage.opacity(0.9), .colorBlue.opacity(0.5)]), startPoint: .leading, endPoint: .trailing))
-                                .frame(width: (geo.size.width - 80) * progress, height: 8)
-                                .animation(.easeInOut(duration: 1.6), value: progress)
+                                .fill(accentGradient)
+                                .frame(width: (safeWidth - 80) * progress, height: 8)
+                                .overlay(
+                                    Capsule()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color.white.opacity(0.12),
+                                                    Color.clear
+                                                ],
+                                                startPoint: .leading,
+                                                endPoint: .center
+                                            )
+                                        )
+                                )
+                                .blur(radius: 0.25)
+
+                                .shadow(
+                                    color: Color.black.opacity(0.12),
+                                    radius: 6,
+                                    y: 2
+                                )
+                                .animation(.interactiveSpring(duration: 2), value: progress)
                         }
                         .padding(.horizontal, 40)
-                        .padding(.bottom, geo.size.height * 0.15)
+                        .padding(.bottom, safeHeight * 0.15)
+
                     }
                     .onAppear {
                         withAnimation(.easeInOut(duration: 1.6)) { progress = 1.0 }
@@ -73,24 +128,39 @@ struct LaunchView: View {
                     }
                 } else {
                     // After splash, decide where to go
-                    if hasLaunchedBefore &&  !forceOnboarding {
+                    if hasLaunchedBefore && !forceOnboarding {
                         ContentView()
                             .transition(.opacity)
                             .preferredColorScheme(MyApp.sharedSettings.isDarkMode ? .dark : .light)
                             .environmentObject(MyApp.sharedSettings)
                     } else {
-                        OnboardingView(pages: onboardingPages)
-                            .transition(.opacity)
-                            .preferredColorScheme(.light)
-                            .onAppear {
-                                hasLaunchedBefore = true
-                            }
+                        // Get safe area insets from the window
+                        let windowInsets = UIApplication.shared.connectedScenes
+                            .compactMap { $0 as? UIWindowScene }
+                            .first?.windows.first?.safeAreaInsets
+
+                        let topInset = windowInsets?.top ?? 0
+                        let bottomInset = windowInsets?.bottom ?? 0
+                        let safeWidth = UIScreen.main.bounds.width
+                        let safeHeight = UIScreen.main.bounds.height - topInset - bottomInset
+
+                        OnboardingView(
+                            pages: onboardingPages,
+                            screenWidth: safeWidth,
+                            screenHeight: safeHeight
+                        )
+                        .transition(.opacity)
+                        .preferredColorScheme(.light)
+                        .id(onboardingID)
+
                     }
+
                 }
             }
         }
     }
 }
+
 
 
 #Preview {

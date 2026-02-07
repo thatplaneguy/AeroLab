@@ -10,27 +10,30 @@ import SwiftUI
 struct OnboardingView: View {
     @State private var currentPage = 0
     @AppStorage("isDarkMode") private var isDarkMode: Bool = false
+    @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore: Bool = false
+
     let pages: [OnboardingPage]
-    
+    let screenWidth: CGFloat
+    let screenHeight: CGFloat
+
     var body: some View {
-        GeometryReader { geo in
             ZStack {
                  
-                VStack(spacing: geo.size.height * 0.03) {
+                VStack(spacing: screenHeight * 0.03) {
                     
                     // MARK: Title
                     Text(pages[currentPage].title)
-                        .font(.system(size: geo.size.height * 0.035, weight: .bold))
+                        .font(.system(size: screenHeight * 0.035, weight: .bold))
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, geo.size.width * 0.08)
-                        .padding(.top, geo.size.height * 0.08) // more top padding
+                        .padding(.horizontal, screenWidth * 0.08)
+                        .padding(.top, screenHeight * 0.08) // more top padding
                         .foregroundColor(.black)
                     
                     // MARK: Mockup Card
                     if let mockup = pages[currentPage].mockupView {
-                        VStack(spacing: geo.size.height * 0.015) {
+                        VStack(spacing: screenHeight * 0.015) {
                             mockup
-                                .frame(maxHeight: geo.size.height * 0.35)
+                                .frame(maxHeight: screenHeight * 0.35)
                                 .padding()
                                 .id(currentPage)
                                 .transition(.asymmetric(
@@ -38,7 +41,7 @@ struct OnboardingView: View {
                                             removal: .opacity.combined(with: .move(edge: .leading))
                                         ))
                             Text(pages[currentPage].description)
-                                .font(.system(size: geo.size.height * 0.02, weight: .semibold))
+                                .font(.system(size: screenHeight * 0.02, weight: .semibold))
                                 .multilineTextAlignment(.leading)
                                 .foregroundColor(.black)
                                 .padding(.horizontal)
@@ -51,22 +54,22 @@ struct OnboardingView: View {
                         .background(Color.white)
                         .cornerRadius(20)
                         .animation(.easeInOut(duration: 0.45), value: currentPage)
-                        .padding(.horizontal, geo.size.width * 0.08)
+                        .padding(.horizontal, screenWidth * 0.08)
                         
                     } else {
                         // SF Symbol fallback (smaller)
                         Image(systemName: pages[currentPage].imageName)
                             .resizable()
                             .scaledToFit()
-                            .frame(height: geo.size.height * 0.15)
+                            .frame(height: screenHeight * 0.15)
                             .foregroundColor(.black)
                             .padding()
                         
                         Text(pages[currentPage].description)
-                            .font(.system(size: geo.size.height * 0.02, weight: .semibold))
+                            .font(.system(size: screenHeight * 0.02, weight: .semibold))
                             .multilineTextAlignment(.leading)
                             .foregroundColor(.black)
-                            .padding(.horizontal, geo.size.width * 0.08)
+                            .padding(.horizontal, screenWidth * 0.08)
                             .id(currentPage)
                             .transition(.asymmetric(
                                         insertion: .opacity.combined(with: .move(edge: .trailing)),
@@ -80,20 +83,20 @@ struct OnboardingView: View {
                     
                     // MARK: Tip Card above page dots
                     if let tip = pages[currentPage].tip, let icon = pages[currentPage].tipIcon {
-                        HStack(spacing: geo.size.width * 0.03) {
+                        HStack(spacing: screenWidth * 0.03) {
                             Image(systemName: icon)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: geo.size.height * 0.025, height: geo.size.height * 0.025)
+                                .frame(width: screenHeight * 0.025, height: screenHeight * 0.025)
                                 .foregroundColor(pages[currentPage].tipIconColor)
                             
                             Text(tip)
-                                .font(.system(size: geo.size.height * 0.018, weight: .bold))
+                                .font(.system(size: screenHeight * 0.018, weight: .bold))
                                 .foregroundColor(.black)
                                 .multilineTextAlignment(.leading)
                         }
-                        .padding(geo.size.height * 0.015)
-                        .frame(width: geo.size.width * 0.7) // same width as button
+                        .padding(screenHeight * 0.015)
+                        .frame(width: screenWidth * 0.7) // same width as button
                         .background(pages[currentPage].tipBackgroundColor)
                         .cornerRadius(15)
                         .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
@@ -104,27 +107,27 @@ struct OnboardingView: View {
                         ForEach(0..<pages.count, id: \.self) { index in
                             Circle()
                                 .fill(index == currentPage ? Color.colorPeach : Color.gray.opacity(0.4))
-                                .frame(width: geo.size.height * 0.012, height: geo.size.height * 0.012)
+                                .frame(width: screenHeight * 0.012, height: screenHeight * 0.012)
                         }
                     }
                     
                     // MARK: Next / Get Started Button
                     Button(action: nextPage) {
                         Text(currentPage == pages.count - 1 ? "Begin Your Journey" : "Next")
-                            .font(.system(size: geo.size.height * 0.022, weight: .heavy))
+                            .font(.system(size: screenHeight * 0.022, weight: .heavy))
                             .foregroundColor(.white)
-                            .frame(width: geo.size.width * 0.7, height: geo.size.height * 0.1)
+                            .frame(width: screenWidth * 0.7, height: screenHeight * 0.1)
                             .background(Color.blue)
                             .clipShape(Capsule())
                             .shadow(color: Color.colorBlue.opacity(0.6), radius: 10, x: 0, y: 0)
                     }
-                    .padding(.bottom, geo.size.height * 0.01)
+                    .padding(.bottom, screenHeight * 0.01)
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
+                .frame(width: screenWidth, height: screenHeight)
                 .animation(.easeInOut(duration: 0.4), value: currentPage)
             }
         }
-    }
+
     
     // MARK: Handle Next Page or Finish
     private func nextPage() {
@@ -143,6 +146,7 @@ struct OnboardingView: View {
     }
     
     private func finishOnboarding() {
+        hasLaunchedBefore = true
         let notification = UINotificationFeedbackGenerator()
         notification.notificationOccurred(.success)
 
@@ -196,9 +200,14 @@ class HostingController<Content: View>: UIHostingController<Content> {
     }
 }
 
-
 #Preview {
-    OnboardingView(pages: onboardingPages)
+    GeometryReader { geo in
+        OnboardingView(
+            pages: onboardingPages,
+            screenWidth: geo.size.width,
+            screenHeight: geo.size.height
+        )
         .environmentObject(ProgressManager.shared)
         .environmentObject(AppSettings())
+    }
 }

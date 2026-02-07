@@ -26,13 +26,44 @@ struct ARViewer: View {
         Group {
             switch cameraStatus {
                 case .authorized:
-                    // Show the AR chart
-                    ARChartContainer(
-                        model: chart.computedModel,
-                        customization: customization,
-                        onContinue: onContinue
-                    )
-                    .edgesIgnoringSafeArea(.all)
+                    if isSimulator {
+                        // Simulator fallback
+                        VStack(spacing: 24) {
+                            Image(systemName: "arkit")
+                                .font(.system(size: 48))
+                                .foregroundColor(.secondary)
+
+                            Text("AR not available on Simulator")
+                                .font(.title2)
+                                .fontWeight(.semibold)
+
+                            Text("Run this on a real device to view the experiment in AR. Click continue to view your graph in 2D")
+                                .multilineTextAlignment(.center)
+                                .foregroundColor(.secondary)
+
+                            Button(action: {
+                                onContinue()
+                            }) {
+                                Text("Continue")
+                                    .font(.system(size: 18, weight: .heavy))
+                                    .foregroundStyle(Color.purple.opacity(0.9)) // dark purple text
+                                    .frame(width: 220, height: 52)
+                                    .background(
+                                        Color.purple.opacity(0.18) // light purple background
+                                    )
+                                    .clipShape(Capsule())
+                                    .shadow(color: Color.purple.opacity(0.35), radius: 6)
+                            }
+
+                        }
+                    } else {
+                        ARChartContainer(
+                            model: chart.computedModel,
+                            customization: customization,
+                            onContinue: onContinue
+                        )
+                        .edgesIgnoringSafeArea(.all)
+                    }
 
                 case .denied, .restricted:
                     VStack(spacing: 28) {
@@ -82,31 +113,21 @@ struct ARViewer: View {
 
 
                 case .notDetermined:
-                    // Waiting for permission
-                    ProgressView("Requesting camera permission...")
+                    VStack(spacing: 20) {
+                        ProgressView("Requesting camera permission...")
+                        Text("Camera Access Required")
+                            .font(.title2)
+                            .fontWeight(.semibold)
 
-                    Text("Camera Access Required")
-                        .font(.title2)
-                        .fontWeight(.semibold)
+                        Text("Please allow camera access to view this experiment in AR. AR will not work on simulators.")
+                            .multilineTextAlignment(.center)
+                            .foregroundColor(.secondary)
 
-                    Text("""
-        Please allow camera access to view this experiment in AR.
-        You can enable camera access in Settings, or skip AR and continue.
-        """)
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(.secondary)
-                    .padding(.horizontal)
-
-                    Button(action: {
-                        onContinue()
-                    }) {
-                        Text("Skip AR & Continue")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(Color.colorPurple)
-                            .frame(width: 300, height: 52)
-                            .background(Color.colorPurple.opacity(0.15))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                        Button("Skip AR & Continue") {
+                            onContinue()
+                        }
                     }
+
 
                 @unknown default:
                     EmptyView()
@@ -125,4 +146,13 @@ struct ARViewer: View {
             }
         }
     }
+
+    private var isSimulator: Bool {
+    #if targetEnvironment(simulator)
+        return true
+    #else
+        return false
+    #endif
+    }
+
 }

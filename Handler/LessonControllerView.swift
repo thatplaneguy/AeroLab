@@ -162,6 +162,17 @@ struct NavigationRouter: View {
             case "ReflectionView":
                 ReflectionView(path: $path)
 
+            case "LinearModel":
+                LinearModel(path: $path)
+            case "QuadraticModel":
+                QuadraticModel(path: $path)
+            case "LogModel":
+                LogModel(path: $path)
+            case "PMCCView":
+                PMCCView(path: $path)
+            case "DataAnalysisQuiz2":
+                DataAnalysisQuiz2(path: $path)
+
 			default:
 				Text("Unknown view: \(destination)")
 		}

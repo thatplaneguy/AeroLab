@@ -20,7 +20,7 @@ struct ForcesDiagramView: View {
             title: "Forces During Landing",
             showCard: false,
             onContinue: { path.append("FlapsView") },
-            onPrevious: { path.removeLast() },
+            onPrevious: { path.removeLast() }
         ) {
             ForcesDiagramCard(cardHeight: UIScreen.main.bounds.height * 0.55)
                 .padding(.vertical)

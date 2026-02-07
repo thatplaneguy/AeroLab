@@ -15,12 +15,12 @@ struct LinearModel: View {
         LessonContainer(
             path: $path,
             projectTitle: "Lesson 2: Forming Conclusions",
-            totalScreens: 5,
+            totalScreens: 6,
             currentScreenIndex: 2,
             title: "Linear Models",
             showCard: true,
             onContinue: {
-                path.append("LessonTwoQuizView")
+                path.append("QuadraticModel")
             },
             onPrevious: {
                 path.removeLast()
@@ -28,6 +28,8 @@ struct LinearModel: View {
         ) {
             Text("""
                 Linear Models are rarely used in real scenarios. Whilst they are useful to approximate a relationship across a small space of time, this relationship rarely exists when the time scale increases.
+                
+                Linear Models are written in the form y = mx+c. Common engineering examples of linear models include small angle approximations, initial relationships between variables, and systems in which one variable directly affects another. They are simple, easy to interpret, but must always be justified by both the range of the data collected, and the purpose of the analysis.
                 """)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(Color.colorGunMetal)

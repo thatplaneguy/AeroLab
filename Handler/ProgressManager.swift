@@ -21,8 +21,13 @@ class ProgressManager: ObservableObject {
 
     @Published var manualExperiments: [ExperimentData] = []
 
+    @Published var interests: [String: Double] = [
+        "Aerospace": 0.5,
+        "Programming": 0.5,
+        "Materials": 0.5,
+        "Data Analysis": 0.5
+    ]
 
-    
     private let saveURL: URL
 
     private init() {
@@ -43,6 +48,12 @@ class ProgressManager: ObservableObject {
         quizScores = [:]
         manualExperiments = []
         save()
+        interests = [
+            "Aerospace": 0.5,
+            "Programming": 0.5,
+            "Materials": 0.5,
+            "Data Analysis": 0.5
+        ]
     }
 
     /// Average progress across all lessons
@@ -57,6 +68,22 @@ class ProgressManager: ObservableObject {
         return total / Double(projects.count)
     }
 
+
+    func completedLessonCount(using projects: [Project]) -> Int {
+        projects.filter { project in
+            (lessonProgress[project.title] ?? 0.0) >= 1.0
+        }.count
+    }
+
+    func totalLessonCount(using projects: [Project]) -> Int {
+        projects.count
+    }
+
+    func startedLessonCount(using projects: [Project]) -> Int {
+        projects.filter { project in
+            (lessonProgress[project.title] ?? 0.0) > 0.0
+        }.count
+    }
 
     /// Optional: progress for a single lesson
     func progress(for lesson: String) -> Double {

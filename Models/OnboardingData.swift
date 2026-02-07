@@ -306,7 +306,23 @@ let onboardingPages: [OnboardingPage] =
             .background(RoundedRectangle(cornerRadius: 15).fill(Color.white))
             .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 3)
         )
+    ),
+
+
+    // Interests Page (Flat Card, no scrolling)
+    OnboardingPage(
+        imageName: "",
+        title: "Your Interests",
+        description: "\nAdjust the sliders to show how interested you are in different STEM fields.",
+        tip: "This helps you get the most from AeroLab.",
+        tipIcon: "slider.horizontal.3",
+        tipBackgroundColor: Color.colorBeigeLight,
+        tipIconColor: Color.colorDarkBeige,
+        mockupView: AnyView(
+            InterestsOnboardingView()
+        )
     )
+
 ]
 
 
@@ -320,3 +336,52 @@ struct Triangle: Shape {
         return path
     }
 }
+
+@MainActor
+struct InterestsOnboardingView: View {
+    @State private var localInterests: [String: Double] = ProgressManager.shared.interests
+
+    var body: some View {
+
+        VStack(spacing: 20) {
+            Spacer()
+
+            ForEach(Array(localInterests.keys), id: \.self) { interest in
+                VStack(alignment: .leading) {
+                    Text(interest)
+                        .font(.caption.bold())
+                        .foregroundColor(.black)
+
+                    HStack {
+                        Slider(
+                            value: Binding(
+                                get: { localInterests[interest]! },
+                                set: { newValue in
+                                    localInterests[interest] = newValue
+                                    Task { @MainActor in
+                                        ProgressManager.shared.interests[interest] = newValue
+                                    }
+                                }
+                            ),
+                            in: 0...1
+                        )
+                        .accentColor(Color.colorPeach)
+
+                        Text("\(Int((localInterests[interest]! * 100).rounded()))%")
+                            .font(.caption.bold())
+                            .foregroundColor(.black)
+                            .frame(width: 40, alignment: .trailing)
+                    }
+                }
+            }
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 15)
+                .fill(Color.white)
+                .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 3)
+        )
+        .padding(.bottom, 20)
+    }
+}
+

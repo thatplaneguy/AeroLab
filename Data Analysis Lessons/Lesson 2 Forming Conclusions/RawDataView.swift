@@ -16,12 +16,12 @@ struct RawDataView: View {
         LessonContainer(
             path: $path,
             projectTitle: project.title,
-            totalScreens: 8,
+            totalScreens: 6,
             currentScreenIndex: 1,
             title: "Raw Data",
             showCard: true,
             onContinue: {
-                path.append("DiscreteContinuousView")
+                path.append("LinearModel")
             },
             onPrevious: {
                 path.removeLast()

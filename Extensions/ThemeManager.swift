@@ -9,28 +9,7 @@ import SwiftUI
 
 struct ThemeManager {
     static let themes: [String: ThemePalette] = [
-        
         "default": ThemePalette(
-            backgroundLight: Color(red: 250/255, green: 250/255, blue: 250/255),
-            backgroundDark:  Color(red: 18/255,  green: 18/255,  blue: 18/255),
-
-            surfaceLight: Color(red: 204/255, green: 232/255, blue: 229/255),
-            surfaceDark: Color(red: 30/255, green: 70/255, blue: 67/255),
-
-            accentLight: Color(red: 0/255, green: 190/255, blue: 140/255),
-            accentDark:  Color(red: 0/255, green: 220/255, blue: 170/255),
-            
-            textLight: Color(red: 20/255, green: 20/255, blue: 20/255),
-            textDark:  Color(red: 240/255, green: 240/255, blue: 240/255),
-
-            cardLight: Color(red: 242/255, green: 242/255, blue: 242/255),
-            cardDark:  Color(red: 28/255,  green: 28/255,  blue: 28/255)
-        ),
-
-
-        
-        // MARK: - Sequoia
-        "sequoia": ThemePalette(
             backgroundLight: Color(red: 245/255, green: 240/255, blue: 230/255),
             backgroundDark:  Color(red: 38/255, green: 36/255, blue: 33/255),
 
@@ -45,6 +24,30 @@ struct ThemeManager {
 
             cardLight: Color(red: 227/255, green: 216/255, blue: 195/255),
             cardDark:  Color(red: 58/255, green: 52/255, blue: 45/255)
+        ),
+
+
+        // MARK: - Sequoia
+        "rose": ThemePalette(
+            // Backgrounds
+            backgroundLight: Color(red: 248/255, green: 245/255, blue: 248/255),   // cool pink-white
+            backgroundDark:  Color(red: 18/255,  green: 16/255,  blue: 20/255),    // near-black with pink bias
+
+            // Surfaces (navigation / structure)
+            surfaceLight: Color(red: 236/255, green: 224/255, blue: 234/255),      // pale structural pink
+            surfaceDark:  Color(red: 46/255,  green: 32/255,  blue: 44/255),       // deep plum-pink
+
+            // Accents (signal only)
+            accentLight: Color(red: 232/255, green: 128/255, blue: 180/255),       // strong light pink
+            accentDark:  Color(red: 248/255, green: 170/255, blue: 212/255),       // lifted, clean pink
+
+            // Text
+            textLight: Color(red: 24/255,  green: 22/255,  blue: 26/255),          // ink with warmth
+            textDark:  Color(red: 236/255, green: 232/255, blue: 238/255),         // soft white
+
+            // Cards
+            cardLight: Color(red: 236/255, green: 224/255, blue: 235/255),         // washed pink (not grey)
+            cardDark:  Color(red: 34/255,  green: 24/255,  blue: 36/255)           // raised dark plum
         ),
 
         // MARK: - Midnight

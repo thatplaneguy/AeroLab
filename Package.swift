@@ -16,9 +16,9 @@ let package = Package(
         .iOSApplication(
             name: "AeroLab",
             targets: ["AppModule"],
-            bundleIdentifier: "pjr.AeroLab",
+            bundleIdentifier: "aerolab",
             teamIdentifier: "[TEAM IDENTIFIER]",
-            displayVersion: "1.01",
+            displayVersion: "1.0",
             bundleVersion: "1",
             appIcon: .asset("AppIcon"),
             accentColor: .asset("AccentColor"),
@@ -43,7 +43,8 @@ let package = Package(
             name: "AppModule",
             path: ".",
             resources: [
-                .process("Resources")
+                .process("Resources"),
+                .copy("MLModels"),
             ]
         )
     ],
