@@ -27,30 +27,23 @@ struct ThemeManager {
         ),
 
 
-        // MARK: - Sequoia
         "rose": ThemePalette(
-            // Backgrounds
-            backgroundLight: Color(red: 248/255, green: 245/255, blue: 248/255),   // cool pink-white
-            backgroundDark:  Color(red: 18/255,  green: 16/255,  blue: 20/255),    // near-black with pink bias
+            backgroundLight: Color(red: 248/255, green: 245/255, blue: 248/255),
+            backgroundDark:  Color(red: 18/255,  green: 16/255,  blue: 20/255),
 
-            // Surfaces (navigation / structure)
-            surfaceLight: Color(red: 236/255, green: 224/255, blue: 234/255),      // pale structural pink
-            surfaceDark:  Color(red: 46/255,  green: 32/255,  blue: 44/255),       // deep plum-pink
+            surfaceLight: Color(red: 236/255, green: 224/255, blue: 234/255),
+            surfaceDark:  Color(red: 46/255,  green: 32/255,  blue: 44/255),
 
-            // Accents (signal only)
-            accentLight: Color(red: 232/255, green: 128/255, blue: 180/255),       // strong light pink
-            accentDark:  Color(red: 248/255, green: 170/255, blue: 212/255),       // lifted, clean pink
+            accentLight: Color(red: 232/255, green: 128/255, blue: 180/255),
+            accentDark:  Color(red: 248/255, green: 170/255, blue: 212/255),
 
-            // Text
-            textLight: Color(red: 24/255,  green: 22/255,  blue: 26/255),          // ink with warmth
-            textDark:  Color(red: 236/255, green: 232/255, blue: 238/255),         // soft white
+            textLight: Color(red: 24/255,  green: 22/255,  blue: 26/255),
+            textDark:  Color(red: 236/255, green: 232/255, blue: 238/255),
 
-            // Cards
-            cardLight: Color(red: 236/255, green: 224/255, blue: 235/255),         // washed pink (not grey)
-            cardDark:  Color(red: 34/255,  green: 24/255,  blue: 36/255)           // raised dark plum
+            cardLight: Color(red: 236/255, green: 224/255, blue: 235/255),
+            cardDark:  Color(red: 34/255,  green: 24/255,  blue: 36/255)
         ),
 
-        // MARK: - Midnight
         "midnight": ThemePalette(
             backgroundLight: Color(red: 232/255, green: 232/255, blue: 248/255),
             backgroundDark:  Color(red: 35/255,  green: 35/255, blue: 41/255),
@@ -68,7 +61,6 @@ struct ThemeManager {
             cardDark:  Color(red: 43/255, green: 43/255, blue: 59/255)
         ),
 
-        // MARK: - Icy
         "icy": ThemePalette(
             backgroundLight: Color(red: 245/255, green: 250/255, blue: 254/255),
             backgroundDark:  Color(red: 18/255, green: 24/255, blue: 26/255),
@@ -86,8 +78,6 @@ struct ThemeManager {
             cardDark:  Color(red: 47/255, green: 60/255, blue: 77/255)
         ),
 
-
-        // MARK: - Sunset
         "sunset": ThemePalette(
             backgroundLight: Color(red: 255/255, green: 247/255, blue: 242/255),
             backgroundDark:  Color(red: 51/255, green: 44/255, blue: 40/255),
@@ -106,7 +96,6 @@ struct ThemeManager {
         ),
 
 
-        // MARK: - Forest
         "forest": ThemePalette(
             backgroundLight: Color(red: 248/255, green: 250/255, blue: 238/255),
             backgroundDark:  Color(red: 36/255, green: 38/255, blue: 29/255),

@@ -10,7 +10,7 @@ import SwiftUI
 struct AxesMaths: View {
     @Binding var path: NavigationPath
     @EnvironmentObject var progressManager: ProgressManager
-
+    
     var body: some View {
         LessonContainer(
             path: $path,
@@ -75,11 +75,11 @@ struct AxesMaths: View {
                 The same principles are used here.
                 
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
             
         }
     }

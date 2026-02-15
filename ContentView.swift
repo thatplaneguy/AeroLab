@@ -54,8 +54,6 @@ struct ContentView: View
                     isVisible = true
                 }
             }
-            
-
         }
     }
 }

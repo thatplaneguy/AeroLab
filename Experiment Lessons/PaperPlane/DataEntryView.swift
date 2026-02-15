@@ -14,7 +14,7 @@ struct DataEntryView: View {
     @State private var rowCount: Int = 12
     @State private var columnCount: Int = 3
     @State private var tableCreated = false
-    @State private var dataSaved = false   // ← NEW STATE
+    @State private var dataSaved = false
 
     @State private var columnTitles: [String] = []
     @State private var data: [[String]] = []
@@ -43,8 +43,6 @@ struct DataEntryView: View {
             }
         ) {
             VStack(alignment: .leading, spacing: 16) {
-
-                // ✅ Show completion message if saved
                 if dataSaved {
                     Text("Your experiment data has been saved. Should you wish to visualise this data as a graph, you can do so by viewing the AR Flight Lab lesson.\n Your data will not be saved if  you did not appropriately fill out the table.")
                         .fontWeight(.semibold)
@@ -83,7 +81,6 @@ struct DataEntryView: View {
 
                         Button("Save Data") {
                             saveTableToProgressManager()
-                            // Clear the table and show completion
                             tableCreated = false
                             dataSaved = true
                         }
@@ -96,15 +93,13 @@ struct DataEntryView: View {
         }
     }
 
-    // MARK: - Table View
     private var dataTable: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 8) {
 
-                // Column headers
                 HStack(spacing: 8) {
                     ForEach(columnTitles.indices, id: \.self) { col in
-                        if col == columnTitles.count - 1 { // last column = Uncertainty
+                        if col == columnTitles.count - 1 {
                             TextField("", text: $columnTitles[col])
                                 .font(.system(size: 14, weight: .semibold))
                                 .frame(width: 140)
@@ -122,12 +117,10 @@ struct DataEntryView: View {
                     }
                 }
 
-                // Divider under column headers
                 Capsule()
                     .fill(Color.colorGunMetal)
                     .frame(height: 1)
 
-                // Data rows
                 ForEach(data.indices, id: \.self) { row in
                     HStack(spacing: 8) {
                         ForEach(data[row].indices, id: \.self) { col in
@@ -136,7 +129,6 @@ struct DataEntryView: View {
                                 .frame(width: 140)
                                 .keyboardType(.decimalPad)
                                 .onChange(of: data[row][col]) { newValue in
-                                    // Allow only digits and one dot
                                     let filtered = newValue.filter { "0123456789.".contains($0) }
                                     let parts = filtered.split(separator: ".")
                                     if parts.count > 2 {
@@ -158,7 +150,6 @@ struct DataEntryView: View {
         }
     }
 
-    // MARK: - Table Setup
     private func createTable() {
         columnTitles = Array(repeating: "", count: columnCount)
 
@@ -172,11 +163,9 @@ struct DataEntryView: View {
         )
     }
 
-    // MARK: - Save to Progress Manager
     private func saveTableToProgressManager() {
         guard columnTitles.count >= 3 else { return }
 
-        // Map first column → independent, second → dependent
         let independent = columnTitles[0]
         let dependent =  columnTitles[1]
 

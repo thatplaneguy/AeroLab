@@ -18,13 +18,13 @@ struct Badge: Identifiable {
 struct BadgesView: View {
     private var iconColor: Color { Color.colorGunMetal }
     @ObservedObject private var manager = BadgeManager.shared
-    
+
     private let columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
         GridItem(.flexible())
     ]
-    
+
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 22) {
@@ -43,7 +43,7 @@ struct BadgesView: View {
                             .font(.caption)
                             .foregroundColor(iconColor.opacity(opacity))
                             .multilineTextAlignment(.center)
-                            .frame(height: 30) 
+                            .frame(height: 30)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -54,8 +54,8 @@ struct BadgesView: View {
 }
 
 
-                     
-               
+
+
 #Preview {
     BadgesView()
 }

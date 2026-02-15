@@ -15,9 +15,9 @@ struct SettingsRow: View {
     @State private var pressed = false
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
     @Environment(\.colorScheme) private var colorScheme
-    
+
     let generator = UIImpactFeedbackGenerator(style: .medium)
-    
+
     private var currentPalette: ThemePalette {
         ThemeManager.themes[lessonThemeColor] ?? ThemeManager.themes["default"]!
     }
@@ -30,8 +30,8 @@ struct SettingsRow: View {
         colorScheme == .dark ? currentPalette.surfaceDark : currentPalette.surfaceLight
     }
 
-  
-    
+
+
     var body: some View {
         Button(action: {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
@@ -48,14 +48,14 @@ struct SettingsRow: View {
                     Text(title)
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundColor(.colorGunMetal)
-                    
+
                     Text(buttonLabel)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.gray)
                         .lineLimit(1)
                 }
                 Spacer()
-                
+
                 ZStack {
                     Circle()
                         .fill(surfaceColor.opacity(0.9))
@@ -79,5 +79,5 @@ struct SettingsRow: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
     }
-    
+
 }

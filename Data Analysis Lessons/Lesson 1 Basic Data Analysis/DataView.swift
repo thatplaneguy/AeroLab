@@ -39,11 +39,11 @@ struct DataView: View {
                 
                 The goal of data analysis is not to find 'correct' numbers, but to take away reliable patterns that are present despite uncertainty.
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
         }
     }
 }

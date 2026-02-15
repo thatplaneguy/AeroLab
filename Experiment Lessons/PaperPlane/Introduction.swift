@@ -8,26 +8,26 @@
 import SwiftUI
 
 struct Introduction: View {
-	@ObservedObject var project: Project
-	@Binding var path: NavigationPath
-	@EnvironmentObject var progressManager: ProgressManager
+    @ObservedObject var project: Project
+    @Binding var path: NavigationPath
+    @EnvironmentObject var progressManager: ProgressManager
 
-	var body: some View {
-		LessonContainer(
-			path: $path,
-			projectTitle: project.title,
-			totalScreens: 5,
-			currentScreenIndex: 1,
-			title: "Introduction to Experimenting",
-			showCard: true,
-			onContinue: {
-				path.append("Hypothesis")
-			},
-			onPrevious: {
-				path.removeLast()
-			}
-		) {
-			Text("""
+    var body: some View {
+        LessonContainer(
+            path: $path,
+            projectTitle: project.title,
+            totalScreens: 5,
+            currentScreenIndex: 1,
+            title: "Introduction to Experimenting",
+            showCard: true,
+            onContinue: {
+                path.append("Hypothesis")
+            },
+            onPrevious: {
+                path.removeLast()
+            }
+        ) {
+            Text("""
             Experiments aren't about trying to get the nicest graph. They are about isolating the relationship and seeing how one variable affects another in different conditions. This page will walk you through the basics of experimenting.
             
             Variables:
@@ -58,21 +58,21 @@ struct Introduction: View {
             If your measurement involves two readings, consider whether their uncertainties are independent and how they should be combined.
             
             """)
-			.font(.system(size: 16, weight: .medium))
-			.foregroundStyle(Color.colorGunMetal)
-			.multilineTextAlignment(.leading)
-			.lineSpacing(5)
-			.padding(.vertical, 5)
-		}
-	}
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
+        }
+    }
 }
 
 #Preview {
-	NavigationStack {
-		Introduction(
-			project: Project(title: "Paper Plane Experiment", category: "Experiment"),
-			path: .constant(NavigationPath())
-		)
-		.environmentObject(ProgressManager.shared)
-	}
+    NavigationStack {
+        Introduction(
+            project: Project(title: "Paper Plane Experiment", category: "Experiment"),
+            path: .constant(NavigationPath())
+        )
+        .environmentObject(ProgressManager.shared)
+    }
 }

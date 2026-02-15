@@ -25,7 +25,7 @@ struct NoiseView: View {
             onPrevious: {
                 path.removeLast()
             },
-            
+
         ) {
             Text("""
                 When collecting data, not all data points could represent the true behaviour. In the context of aeronautics, not all data points could represent the aircraft's true behaviour. Some variations could be real, and some could be random errors (called noise) from the sensors, the environment, or approximations in numerical calcuations. 
@@ -40,12 +40,12 @@ struct NoiseView: View {
                 Signal often resembles real behaviour, such as a change in pitch, response to a control surface, or a gust of wind. 
                 
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
-            
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
+
         }
     }
 }

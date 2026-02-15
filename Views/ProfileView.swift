@@ -35,13 +35,13 @@ struct ProfileView: View
                         .foregroundStyle(Color.colorGunMetal)
 
                     Spacer()
-                    
+
                     VStack
                     {
                         BadgesView()
-                    
+
                         Spacer()
-                        
+
                         SettingsRow(title: "Settings", buttonLabel: "Advanced")
                         {
                             let generator = UIImpactFeedbackGenerator(style: .light)

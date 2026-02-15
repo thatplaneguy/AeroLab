@@ -46,7 +46,7 @@ struct PMCCView: View {
 
 #Preview {
     NavigationStack {
-        PMCCView(	
+        PMCCView(
             path: .constant(NavigationPath())
         )
         .environmentObject(ProgressManager.shared)

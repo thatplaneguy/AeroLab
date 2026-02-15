@@ -11,15 +11,17 @@ struct LaunchView: View {
     @State private var progress: CGFloat = 0
     @State private var isLaunched: Bool = false
     @State private var planeOffset: CGFloat = 0
+    @State private var onboardingID = UUID()
+
+    var forceOnboarding: Bool = false
+
     @AppStorage("isDarkMode") private var isDarkMode: Bool = false
     @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore: Bool = false
-    var forceOnboarding: Bool = false
-    @State private var onboardingID = UUID()
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
+
     @Environment(\.colorScheme) private var colorScheme
 
-
-    private var currentPalette: ThemePalette {
+    private var currentPalette: ThemePalette { // The current colour theme which the user has chosen
         ThemeManager.themes[lessonThemeColor] ?? ThemeManager.themes["default"]!
     }
 
@@ -27,9 +29,8 @@ struct LaunchView: View {
         currentPalette.surfaceLight
     }
 
-
     private var accentGradient: LinearGradient {
-        LinearGradient(
+        LinearGradient( // gradient for launch progress bar
             colors: [
                 surfaceColor.opacity(0.55),
                 surfaceColor.opacity(0.95)
@@ -39,12 +40,9 @@ struct LaunchView: View {
         )
     }
 
-
-
-
     var body: some View {
         GeometryReader { geo in
-            let safeWidth = geo.size.width
+            let safeWidth = geo.size.width //Calculate usable screen area on launch
             let safeHeight = geo.size.height
 
             ZStack {
@@ -52,7 +50,6 @@ struct LaunchView: View {
                     .ignoresSafeArea(edges: .all)
 
                 if !isLaunched {
-                    // Splash animation
                     VStack {
                         Spacer()
                         VStack(spacing: 8) {
@@ -80,7 +77,7 @@ struct LaunchView: View {
                         Spacer()
 
                         ZStack(alignment: .leading) {
-                            // Track
+                            // Custom progress bar track
                             Capsule()
                                 .fill(Color.gray.opacity(0.2))
                                 .frame(height: 9)
@@ -90,7 +87,7 @@ struct LaunchView: View {
                                     y: 2
                                 )
 
-                            // Fill
+                            // Progress Bar foreground
                             Capsule()
                                 .fill(accentGradient)
                                 .frame(width: (safeWidth - 80) * progress, height: 8)
@@ -134,7 +131,7 @@ struct LaunchView: View {
                             .preferredColorScheme(MyApp.sharedSettings.isDarkMode ? .dark : .light)
                             .environmentObject(MyApp.sharedSettings)
                     } else {
-                        // Get safe area insets from the window
+                        // Get safe area from the current window
                         let windowInsets = UIApplication.shared.connectedScenes
                             .compactMap { $0 as? UIWindowScene }
                             .first?.windows.first?.safeAreaInsets
@@ -154,14 +151,11 @@ struct LaunchView: View {
                         .id(onboardingID)
 
                     }
-
                 }
             }
         }
     }
 }
-
-
 
 #Preview {
     LaunchView()

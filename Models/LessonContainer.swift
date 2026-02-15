@@ -21,7 +21,7 @@ struct LessonContainer<Content: View>: View {
     let onPrevious: (() -> Void)?
     let content: Content
     let showCard: Bool
-    let showContinueButton: Bool    // <-- new parameter
+    let showContinueButton: Bool
 
     init(
         path: Binding<NavigationPath>,
@@ -30,7 +30,7 @@ struct LessonContainer<Content: View>: View {
         currentScreenIndex: Int,
         title: String,
         showCard: Bool = true,
-        showContinueButton: Bool = true,   // <-- optional, default true
+        showContinueButton: Bool = true,
         onContinue: @escaping () -> Void,
         onPrevious: (() -> Void)? = nil,
         @ViewBuilder content: () -> Content
@@ -61,7 +61,6 @@ struct LessonContainer<Content: View>: View {
                 background.ignoresSafeArea()
 
                 VStack {
-                    // Exit button
                     HStack {
                         Button(action: {
                             generator.impactOccurred()
@@ -85,7 +84,6 @@ struct LessonContainer<Content: View>: View {
 
                     Spacer()
 
-                    // Title
                     Text(title)
                         .font(.system(size: 30, weight: .heavy))
                         .padding(.bottom, 25)
@@ -93,7 +91,6 @@ struct LessonContainer<Content: View>: View {
                         .padding(.horizontal, 20)
                         .foregroundStyle(textColor)
 
-                    // Card container
                     if showCard {
                         ZStack {
                             RoundedRectangle(cornerRadius: 25)
@@ -125,7 +122,6 @@ struct LessonContainer<Content: View>: View {
                     Spacer()
                     Spacer()
 
-                    // Navigation Buttons
                     HStack {
                         if let onPrevious = onPrevious {
                             Button(action: {
@@ -147,10 +143,17 @@ struct LessonContainer<Content: View>: View {
                         if showContinueButton {
                             Button(action: {
                                 generator.impactOccurred()
+
                                 let increment = 1.0 / Double(totalScreens)
                                 let current = progressManager.lessonProgress[projectTitle] ?? 0
                                 let newValue = min(current + increment, 1.0)
                                 progressManager.updateProgress(for: projectTitle, to: newValue)
+
+                                let isLastScreen = currentScreenIndex == totalScreens - 1
+                                if isLastScreen {
+                                    BadgeManager.shared.unlockBadge(withTitle: "Completed First Lesson")
+                                }
+
                                 withAnimation(.easeInOut(duration: 0.4)) {
                                     onContinue()
                                 }

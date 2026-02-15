@@ -7,71 +7,55 @@ struct ARChartContainer: UIViewRepresentable {
     let model: ChartComputedModel
     let customization: GraphCustomizationModel
     let onContinue: () -> Void
-    
+
     private let graphWidth: Float  = 0.4
     private let graphHeight: Float = 0.3
     private let padding: Float = 0.01
     private let graphYOffset: Float = 0.028
-    
-    // Card sizing
+
     private let mainCardWidth: Float = 4.0
     private let sideCardWidth: Float = 3.0
     private let sideCardPadding: Float = 0.3
     private let sideCardHeight: Float = 4.5
     private let sideCardDepth: Float = 4.0
-    
+
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
         arView.automaticallyConfigureSession = true
-        
+
         context.coordinator.onContinue = onContinue
-        // =====================================================
-        // CARD ANCHOR
-        // =====================================================
         let anchor = AnchorEntity(world: [0, 0, -0.6])
         arView.scene.addAnchor(anchor)
-        
+
         let chartRoot = ModelEntity()
         anchor.addChild(chartRoot)
-        
-        // =====================================================
-        // CARD BACKGROUND
-        // =====================================================
         guard let url = Bundle.main.url(forResource: "widget", withExtension: "usdz") else {
-            fatalError("❌ widget.usdz not found in app bundle")
+            fatalError("widget.usdz not found")
         }
-        
+
         do {
             let entity = try ModelEntity.loadModel(contentsOf: url)
             entity.scale = [4.0, 4.5, 4.0]
             entity.position = [graphWidth / 2, graphHeight / 2 + 0.01, 0]
             chartRoot.addChild(entity)
-            
-
-            // SIDE CARDS (FIXED FINALLY)
 
             let baseCard = try ModelEntity.loadModel(contentsOf: url)
-            
-            // Left card
+
             let leftCard = baseCard.clone(recursive: true)
             leftCard.scale = [sideCardWidth, sideCardHeight, sideCardDepth]
             leftCard.position = [((-graphWidth / 2) - ((2 - 1.5 - 0.3) / 7.7)) - 0.1 , graphHeight / 2 + 0.01, 0]
             chartRoot.addChild(leftCard)
-            
-            // Right card
+
             let rightCard = baseCard.clone(recursive: true)
             rightCard.scale = [sideCardWidth, sideCardHeight, sideCardDepth]
             rightCard.position = [(graphWidth / 2) + ((2 + 1.5 + 0.3) / 7.2), graphHeight / 2 + 0.01, 0]
             chartRoot.addChild(rightCard)
-            
 
-            // TEXT
 
-            
             let leftText = makeLabel(
             """
             Some questions to think about whilst interpreting the graph:
-
+            
             • What physical or mathematical relationship is being shown here?
             
             • Is the trend linear, non-linear, or piecewise?
@@ -103,11 +87,11 @@ struct ARChartContainer: UIViewRepresentable {
             """
             )
 
-            
+
             let rightText = makeLabel(
             """
             Interact with the graph to explore the data in detail.
-
+            
             • Tap individual points to view their exact x and y values.
             
             • Compare neighbouring points to identify local trends.
@@ -117,53 +101,50 @@ struct ARChartContainer: UIViewRepresentable {
             • Pay attention to regions where the fit begins to break down.
             
             • Consider how small changes in data might affect the model.
-
+            
             
             You can return to the previous page at any time to:
             
             • Adjust graph appearance and scale
             
             • Change colours and symbols
-
-
+            
+            
             This view is designed to encourage exploration, not just observation.
             
             Note that a full analysis of the graph will occur on the next page.
             """
             )
 
-            
-            
+
+
             leftText.position = [((-graphWidth / 2) - ((2 - 1.5 - 0.3) / 7.7)) - 0.267 , graphHeight / 2 - 0.13, 0.01]
             rightText.position = [((graphWidth / 2) + ((2 + 1.5 + 0.3) / 7.2)) - 0.175, graphHeight / 2 - 0.1, 0.01]
-            
+
             chartRoot.addChild(leftText)
             chartRoot.addChild(rightText)
-            
+
             let continueCard = baseCard.clone(recursive: true)
             continueCard.scale = [0.6, 1, sideCardDepth]
             continueCard.position = [(graphWidth / 2), graphHeight / 2 - 0.25, 0]
-            
+
             continueCard.components[ContinueButtonComponent.self] = ContinueButtonComponent()
 
             chartRoot.addChild(continueCard)
-            
+
             let continueText = makeLabel("Continue")
             continueText.position = [(graphWidth / 2)-0.024, graphHeight / 2 - 0.25, 0.01]
             chartRoot.addChild(continueText)
-            
+
         } catch {
-            fatalError("❌ Failed to load USDZ: \(error)")
+            fatalError("Unable to load: \(error)")
         }
-        
-        // =====================================================
-        // MAP FUNCTION
-        // =====================================================
+
         let xMin = model.xDomain.lowerBound
         let xMax = model.xDomain.upperBound
         let yMin = model.yDomain.lowerBound
         let yMax = model.yDomain.upperBound
-        
+
         func map(x: Double, y: Double, zOffset: Float = 0.025) -> SIMD3<Float> {
             let nx = Float((x - xMin) / max(xMax - xMin, 0.0001))
             let ny = Float((y - yMin) / max(yMax - yMin, 0.0001))
@@ -173,47 +154,35 @@ struct ARChartContainer: UIViewRepresentable {
                 zOffset
             ]
         }
-        
-        // =====================================================
-        // LOAD POINT MODELS
-        // =====================================================
+
         func loadPointModel(named name: String) -> ModelEntity {
             guard let url = Bundle.main.url(forResource: name, withExtension: "usdz") else {
-                fatalError("❌ \(name).usdz not found in bundle")
+                fatalError(" \(name) not found in bundle")
             }
             do { return try ModelEntity.loadModel(contentsOf: url) }
-            catch { fatalError("❌ Failed to load \(name).usdz: \(error)") }
+            catch { fatalError("Can't load \(name).usdz: \(error)") }
         }
-        
+
         let pointModels: [PointSymbolOption: ModelEntity] = [
             .circle: loadPointModel(named: "circle"),
             .cross: loadPointModel(named: "cross"),
             .square: loadPointModel(named: "square"),
             .triangle: loadPointModel(named: "triangle")
         ]
-        
-        // =====================================================
-        // AXES
-        // =====================================================
+
         chartRoot.addChild(makeAxis(length: graphWidth, horizontal: true))
         chartRoot.addChild(makeAxis(length: graphHeight, horizontal: false))
-        
-        // =====================================================
-        // AXIS LABELS
-        // =====================================================
+
         let labels = makeAxisLabels(
             xText: model.xLabel,
             yText: model.yLabel
         )
         labels.forEach { chartRoot.addChild($0) }
-        
+
         let valueLabel = makeLabel("⇉ Select a point")
         valueLabel.position = [graphWidth / 2, graphYOffset - 0.03, 0.03]
         chartRoot.addChild(valueLabel)
 
-        // =====================================================
-        // POINTS
-        // =====================================================
         for p in model.points {
             let point = makePoint(
                 shape: customization.pointSymbol,
@@ -223,18 +192,15 @@ struct ARChartContainer: UIViewRepresentable {
             )
             point.position = map(x: p.x, y: p.y, zOffset: 0.025)
             point.components[PointDataComponent.self] =
-                    PointDataComponent(x: p.x, y: p.y)
+            PointDataComponent(x: p.x, y: p.y)
             chartRoot.addChild(point)
         }
-        
-        // =====================================================
-        // ERROR BARS
-        // =====================================================
+
         if customization.showErrorBars {
             for bar in model.errorBars {
                 let start = map(x: bar.x, y: bar.lower, zOffset: 0.02)
                 let end   = map(x: bar.x, y: bar.upper, zOffset: 0.02)
-                
+
                 chartRoot.addChild(
                     makeLineSegment(
                         from: start,
@@ -243,7 +209,7 @@ struct ARChartContainer: UIViewRepresentable {
                         thickness: 0.0018
                     )
                 )
-                
+
                 let capSize: Float = 0.008
                 chartRoot.addChild(makeLineSegment(
                     from: start + [-capSize/2, 0, 0],
@@ -259,10 +225,7 @@ struct ARChartContainer: UIViewRepresentable {
                 ))
             }
         }
-        
-        // =====================================================
-        // REGRESSION LINE
-        // =====================================================
+
         if customization.showRegressionLine, model.regression.count >= 2 {
             for i in 0..<(model.regression.count - 1) {
                 let a = map(x: model.regression[i].x, y: model.regression[i].y, zOffset: 0.02)
@@ -277,53 +240,50 @@ struct ARChartContainer: UIViewRepresentable {
                 )
             }
         }
-        
+
         chartRoot.generateCollisionShapes(recursive: true)
-        
+
         let tapGesture = UITapGestureRecognizer(target: context.coordinator,
                                                 action: #selector(Coordinator.handleTap(_:)))
         arView.addGestureRecognizer(tapGesture)
 
         context.coordinator.valueLabel = valueLabel
 
-        
+
         return arView
     }
-    
+
     func updateUIView(_ uiView: ARView, context: Context) {}
-    
-    // =====================================================
-    // HELPERS
-    // =====================================================
-    
+
+
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
-    
+
     private func makeAxis(length: Float, horizontal: Bool) -> ModelEntity {
         let size: SIMD3<Float> = horizontal ? [length, 0.002, 0.002] : [0.002, length, 0.002]
         var mat = SimpleMaterial(color: .white, roughness: 0.4, isMetallic: false)
         if #available(iOS 18.0, *) {
             mat.faceCulling = .none
         }
-        
+
         let axis = ModelEntity(mesh: .generateBox(size: size), materials: [mat])
         axis.position = horizontal
         ? [length / 2, graphYOffset, 0.02]
         : [0, length / 2 + graphYOffset, 0.02]
         return axis
     }
-    
+
     private func makeAxisLabels(xText: String, yText: String) -> [ModelEntity] {
         let xLabel = makeLabel(xText)
         xLabel.position = [graphWidth - 0.1, graphYOffset - 0.02, 0.02]
-        
+
         let yLabel = makeLabel(yText, rotate: true)
         yLabel.position = [-0.01, graphHeight - 0.125 + graphYOffset, 0.02]
-        
+
         return [xLabel, yLabel]
     }
-    
+
     private func makeLabel(_ text: String, rotate: Bool = false) -> ModelEntity {
         let mesh = MeshResource.generateText(
             text,
@@ -342,7 +302,7 @@ struct ARChartContainer: UIViewRepresentable {
         }
         return label
     }
-    
+
     private func makePoint(
         shape: PointSymbolOption,
         color: UIColor,
@@ -355,7 +315,7 @@ struct ARChartContainer: UIViewRepresentable {
         point.model?.materials = [SimpleMaterial(color: color, roughness: 0.3, isMetallic: false)]
         return point
     }
-    
+
     private func makeLineSegment(
         from a: SIMD3<Float>,
         to b: SIMD3<Float>,
@@ -372,7 +332,7 @@ struct ARChartContainer: UIViewRepresentable {
         line.transform.rotation = simd_quatf(angle: angle, axis: [0, 0, 1])
         return line
     }
-    
+
 
 }
 
@@ -395,13 +355,11 @@ class Coordinator: NSObject {
 
         guard let entity = hits.first?.entity else { return }
 
-        // 1️⃣ CONTINUE BUTTON TAP
         if entity.components[ContinueButtonComponent.self] != nil {
             onContinue?()
             return
         }
 
-        // 2️⃣ DATA POINT TAP
         if let data = entity.components[PointDataComponent.self] {
 
             let text =

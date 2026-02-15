@@ -25,7 +25,7 @@ struct DiscreteContinuousView: View {
             onPrevious: {
                 path.removeLast()
             },
-            
+
         ) {
             Text("""
                 Aircraft motion is continuous. Position, velocity, acceleration, and airflow constantly change with time. However, in reality, we cannot 'continously' record this - there has to be natural steps in which we collect data. 
@@ -37,12 +37,12 @@ struct DiscreteContinuousView: View {
                 
                 This idea also applies to simulations. Whilst they are based on continous maths, they are solved (numerically) using discrete timesteps, and if these steps are too large, fast dynamics may be suppressed or erased completely, creating artificially stable results that wouldn't accurately represent real flight. 
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
-            
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
+
         }
     }
 }

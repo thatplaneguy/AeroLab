@@ -24,7 +24,7 @@ struct ForcesDiagramView: View {
         ) {
             ForcesDiagramCard(cardHeight: UIScreen.main.bounds.height * 0.55)
                 .padding(.vertical)
-            
+
             Text("Click the individual arrows to learn more.")
                 .bold()
                 .font(.footnote)

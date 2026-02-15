@@ -2,7 +2,6 @@ import SwiftUI
 import Charts
 import UIKit
 
-// MARK: - Chart Datum
 struct ChartDatum: Identifiable {
     let id = UUID()
     let x: Double
@@ -11,7 +10,6 @@ struct ChartDatum: Identifiable {
     let size: CGFloat
 }
 
-// MARK: - Error Bar Datum
 struct ErrorBarDatum: Identifiable {
     let id = UUID()
     let x: Double
@@ -21,7 +19,6 @@ struct ErrorBarDatum: Identifiable {
     let color: Color
 }
 
-// MARK: - Chart Computed Output (FOR AR + 2D)
 struct ChartComputedModel {
     let points: [ChartDatum]
     let regression: [ChartDatum]
@@ -32,13 +29,11 @@ struct ChartComputedModel {
     let yLabel: String
 }
 
-// MARK: - Chart View
 struct ChartView: View {
 
     let experimentData: ExperimentData
     let customization: GraphCustomizationModel
 
-    // 🔑 SINGLE SOURCE OF TRUTH
     var computedModel: ChartComputedModel {
 
         let pointsData: [ChartDatum] = experimentData.points.map {
@@ -60,7 +55,6 @@ struct ChartView: View {
             )
         }
 
-        // Axis domains with padding (UNCHANGED)
         let xValues = pointsData.map(\.x)
         let yValues = pointsData.map(\.y)
 
@@ -102,15 +96,12 @@ struct ChartView: View {
         )
     }
 
-    // MARK: - VIEW BODY
     var body: some View {
 
         let model = computedModel
 
         VStack {
             Chart {
-
-                // DATA POINTS
                 ForEach(model.points) { d in
                     PointMark(
                         x: .value(model.xLabel, d.x),
@@ -129,7 +120,6 @@ struct ChartView: View {
                     .foregroundStyle(d.color.opacity(0.25))
                 }
 
-                // REGRESSION LINE
                 if customization.showRegressionLine {
                     ForEach(model.regression) { r in
                         LineMark(
@@ -147,7 +137,6 @@ struct ChartView: View {
                     }
                 }
 
-                // ERROR BARS
                 if customization.showErrorBars {
                     ForEach(model.errorBars) { bar in
 
@@ -213,7 +202,6 @@ struct ChartView: View {
         }
     }
 
-    // MARK: - REGRESSION ENGINE (UNCHANGED)
 
     private func generateRegressionPoints(for data: ExperimentData, resolution: Int = 120) -> [CGPoint] {
         let xs = data.points.map(\.x)
@@ -229,16 +217,16 @@ struct ChartView: View {
             let x = minX + Double(i) * step
             let y: Double
             switch data.regressionType {
-            case .linear:
-                let (a, b) = powerParams
-                y = a * pow(x, b)
-            case .parabolic:
-                let (A, B, C) = quadParams
-                y = A * x * x + B * x + C
-            case .sinusoidal:
-                let (base, A) = sinParams
-                let t = (x - minX) / (maxX - minX)
-                y = base + A * sin(.pi * t)
+                case .linear:
+                    let (a, b) = powerParams
+                    y = a * pow(x, b)
+                case .parabolic:
+                    let (A, B, C) = quadParams
+                    y = A * x * x + B * x + C
+                case .sinusoidal:
+                    let (base, A) = sinParams
+                    let t = (x - minX) / (maxX - minX)
+                    y = base + A * sin(.pi * t)
             }
             return CGPoint(x: x, y: y)
         }

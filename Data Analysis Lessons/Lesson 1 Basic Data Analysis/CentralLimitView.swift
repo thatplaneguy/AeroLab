@@ -11,10 +11,10 @@ struct CentralLimitView: View {
     @State private var showCombined = false
     @Namespace private var animationNamespace
     var graphHeight: CGFloat = 700
-    
+
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
-    
+
     var palette: ThemePalette {
         ThemeManager.themes[lessonThemeColor]!
     }
@@ -38,14 +38,14 @@ struct CentralLimitView: View {
                 .padding(.bottom, 10)
                 .lineLimit(nil)
                 .multilineTextAlignment(.center)
-            
+
             if showCombined {
                 VStack(spacing: 10) {
                     HistogramView(data: combinedMeans(), bins: 30, surface: surface)
                         .matchedGeometryEffect(id: "histogram", in: animationNamespace)
                         .frame(height: graphHeight / 3)
                         .cornerRadius(6)
-                    
+
                     Text("Combined Means")
                         .font(.caption)
                         .bold()
@@ -65,7 +65,7 @@ struct CentralLimitView: View {
                 }
                 .padding(.horizontal, 10)
             }
-            
+
             Button(action: {
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.8, blendDuration: 0)) {
                     showCombined.toggle()
@@ -85,13 +85,13 @@ struct CentralLimitView: View {
             .padding(.top, 10)
         }
         .padding(20)
-        .background(backgroundColor)           // Entire view background
-        .cornerRadius(25)                      // Rounded corners for whole view
-        .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2) // subtle shadow
-        .padding(15)                            // outer padding to separate from screen edges
+        .background(backgroundColor)
+        .cornerRadius(25)
+        .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
+        .padding(15)
     }
 
-    
+
     @ViewBuilder
     func graphCell(data: [Double], label: String, id: String) -> some View {
         VStack(spacing: 5) {
@@ -99,18 +99,18 @@ struct CentralLimitView: View {
                 .frame(height: graphHeight / 6)
                 .cornerRadius(6)
                 .matchedGeometryEffect(id: id, in: animationNamespace)
-            
+
             Text(label)
                 .font(.caption)
                 .bold()
                 .foregroundColor(textColor)
                 .padding(.top, 5)
-                .lineLimit(nil)                   // allow multiline
+                .lineLimit(nil)
                 .multilineTextAlignment(.center)
         }
         .padding(5)
     }
-    
+
     func combinedMeans() -> [Double] {
         var means: [Double] = []
         let sampleSize = 30
@@ -122,7 +122,6 @@ struct CentralLimitView: View {
     }
 }
 
-// MARK: - Histogram View (animated, no trend line)
 struct HistogramView: View {
     let data: [Double]
     let bins: Int
@@ -160,7 +159,6 @@ struct HistogramView: View {
     }
 }
 
-// Animated wrapper for combined histogram
 struct AnimatedHistogramView: View {
     let data: [Double]
     let bins: Int

@@ -25,7 +25,7 @@ struct JudgementView: View {
             onPrevious: {
                 path.removeLast()
             },
-            
+
         ) {
             Text("""
                 ​In the real world, data does not always follow a consistent pattern. Sensors may drift, environments may change, and unexpected events may occur. Hence, datasets may often contain outliers.
@@ -37,12 +37,12 @@ struct JudgementView: View {
                 The correct way to handle outliers is to understand and investigate their origin. For example, testing whether this behaviour is reproducible under certain conditions, whether it aligns with the theoretical behaviour, or whether there are physical limitations. Through models, simulations, and design assumptions, a holistic view can be used to accurately cater for these outliers.
                 
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
-            
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
+
         }
     }
 }

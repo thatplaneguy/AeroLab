@@ -8,39 +8,37 @@
 import SwiftUI
 import Charts
 
-// MARK: - Point Symbol Option
 enum PointSymbolOption: String, CaseIterable, Hashable {
     case circle, square, triangle, cross
 
     var shape: BasicChartSymbolShape {
         switch self {
-        case .circle: return .circle
-        case .square: return .square
-        case .triangle: return .triangle
-        case .cross: return .cross
+            case .circle: return .circle
+            case .square: return .square
+            case .triangle: return .triangle
+            case .cross: return .cross
         }
     }
 
     var icon: String {
         switch self {
-        case .circle: return "circle.fill"
-        case .square: return "square.fill"
-        case .triangle: return "triangle.fill"
-        case .cross: return "xmark"
+            case .circle: return "circle.fill"
+            case .square: return "square.fill"
+            case .triangle: return "triangle.fill"
+            case .cross: return "xmark"
         }
     }
 
     var description: String {
         switch self {
-        case .circle: return "Round markers for smooth data points"
-        case .square: return "Square markers for structured layout"
-        case .triangle: return "Triangles for directional emphasis"
-        case .cross: return "Cross markers for contrast"
+            case .circle: return "Round markers for smooth data points"
+            case .square: return "Square markers for structured layout"
+            case .triangle: return "Triangles for directional emphasis"
+            case .cross: return "Cross markers for contrast"
         }
     }
 }
 
-// MARK: - Graph Customization Model
 struct GraphCustomizationModel {
     var pointSymbol: PointSymbolOption = .circle
     var pointColor: Color = Color.colorBlue
@@ -51,7 +49,6 @@ struct GraphCustomizationModel {
     var saveGraph: Bool = false
 }
 
-// MARK: - Graph Customization View
 struct GraphCustomizationView: View {
 
     let experimentData: ExperimentData
@@ -66,7 +63,7 @@ struct GraphCustomizationView: View {
     private var accentColor: Color { colorScheme == .dark ? palette.accentDark : palette.accentLight }
     private var cardColor: Color { colorScheme == .dark ? palette.cardDark : palette.cardLight }
     private var backgroundColor: Color { colorScheme == .dark ? palette.backgroundDark : palette.backgroundLight }
-    
+
     @State private var currentPage: Int = 0
     @State private var swipeProgress: CGFloat = 0
     @State private var pageHeights: [Int: CGFloat] = [:]
@@ -78,10 +75,8 @@ struct GraphCustomizationView: View {
         GeometryReader { geo in
             VStack {
                 VStack(spacing: 16) {
-
                     TabView(selection: $currentPage) {
 
-                        // MARK: Marker Symbol
                         CustomCard(
                             title: "Marker Symbol",
                             description: customization.pointSymbol.description,
@@ -100,7 +95,6 @@ struct GraphCustomizationView: View {
                         .readHeight { pageHeights[0] = $0 }
                         .padding(.horizontal, 10)
 
-                        // MARK: Point Color
                         CustomCard(
                             title: "Point Color",
                             description: "Choose the color used for data points",
@@ -113,7 +107,6 @@ struct GraphCustomizationView: View {
                         .readHeight { pageHeights[1] = $0 }
                         .padding(.horizontal, 10)
 
-                        // MARK: Error Bars
                         VStack(spacing: 16) {
 
                             CustomCard(
@@ -162,7 +155,6 @@ struct GraphCustomizationView: View {
                         .readHeight { pageHeights[2] = $0 }
                         .padding(.horizontal, 10)
 
-                        // MARK: Regression Line
                         VStack(spacing: 16) {
 
                             CustomCard(
@@ -211,10 +203,8 @@ struct GraphCustomizationView: View {
                         .readHeight { pageHeights[3] = $0 }
                         .padding(.horizontal, 10)
 
-                        // MARK: Save Graph
                         VStack(spacing: 16) {
 
-                            // MARK: - Regression Line Type (Manual Only)
                             if experimentData.source == .manual {
                                 CustomCard(
                                     title: "Regression Line Type",
@@ -275,7 +265,6 @@ struct GraphCustomizationView: View {
                             .onEnded { _ in swipeProgress = 0 }
                     )
 
-                    // MARK: Page Dots
                     HStack(spacing: 6) {
                         ForEach(0..<totalPages, id: \.self) { index in
                             Circle()
@@ -299,7 +288,6 @@ struct GraphCustomizationView: View {
         }
     }
 
-    // MARK: Height Interpolation
     private var interpolatedHeight: CGFloat {
         let current = pageHeights[currentPage] ?? 300
         let nextIndex = currentPage + (swipeProgress > 0 ? 1 : -1)
@@ -317,7 +305,6 @@ struct GraphCustomizationView: View {
     }
 }
 
-// MARK: - Custom Card
 struct CustomCard<Content: View>: View {
 
     @Environment(\.colorScheme) private var colorScheme
@@ -325,7 +312,7 @@ struct CustomCard<Content: View>: View {
 
     private var palette: ThemePalette { ThemeManager.themes[lessonThemeColor]! }
     private var backgroundColor: Color { colorScheme == .dark ? palette.backgroundDark : palette.backgroundLight }
-    
+
     let title: String
     let description: String
     let icon: String
@@ -361,7 +348,6 @@ struct CustomCard<Content: View>: View {
     }
 }
 
-// MARK: - Preview
 #Preview("Graph Customization") {
     let scenario = SampleScenario.allCases.randomElement()!
     let sampleData = SampleDataGenerator.generate(scenario: scenario)

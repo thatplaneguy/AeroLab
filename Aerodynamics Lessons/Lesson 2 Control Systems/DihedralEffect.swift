@@ -51,11 +51,11 @@ struct DihedralEffect: View {
                 Dihedral must also be balanced however, as too much dihedral can cause a slow roll response, reduced authority, and poor handling at high performance.
                 Conversely, too little dihedral and anhedral can cause reduced lateral stability, active control, but better roll performance.
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
         }
     }
 }

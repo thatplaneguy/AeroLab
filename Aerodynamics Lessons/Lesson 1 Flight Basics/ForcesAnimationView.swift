@@ -42,8 +42,8 @@ struct ForcesAnimationView: View {
                     let oneMinusT = (1 - t)
 
                     let yPos = oneMinusT * oneMinusT * startY
-                             + 2 * oneMinusT * t * peakY
-                             + t * t * endY
+                    + 2 * oneMinusT * t * peakY
+                    + t * t * endY
 
                     let startX = w * 0.08
                     let endX = w * 0.92
@@ -71,10 +71,9 @@ struct ForcesAnimationView: View {
             .clipShape(RoundedRectangle(cornerRadius: 20))
             .shadow(radius: 8)
             .padding(.horizontal, 24)
-            .id(replayID) // force SwiftUI to recreate the view on ID change
+            .id(replayID)
             .onAppear { startAnimation() }
 
-            // Replay button
             Button {
                 replay()
             } label: {
@@ -90,9 +89,9 @@ struct ForcesAnimationView: View {
             }
             .padding(.top, 8)
         }
-        // Reset the animation every time the view appears
+
         .onAppear {
-            replayID = UUID() // forces the ZStack to reload
+            replayID = UUID()
             progress = 0.0
         }
     }
@@ -115,7 +114,6 @@ struct ForcesAnimationView: View {
     }
 }
 
-// MARK: - Clouds (4 clouds, upper part of sky)
 struct MovingClouds: View {
     @State private var moveClouds = false
 

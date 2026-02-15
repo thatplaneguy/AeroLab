@@ -10,7 +10,7 @@ import CoreML
 import Foundation
 
 struct HomeView: View {
-    
+
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var progressManager: ProgressManager
     @StateObject var viewModel = ProjectViewModel()
@@ -19,7 +19,7 @@ struct HomeView: View {
 
 
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
-    
+
     var palette: ThemePalette {
         ThemeManager.themes[lessonThemeColor]!
     }
@@ -27,7 +27,6 @@ struct HomeView: View {
     var accentColor: Color { colorScheme == .dark ? palette.accentDark : palette.accentLight }
     var textColor: Color { colorScheme == .dark ? palette.textDark : palette.textLight }
     var backgroundColor: Color { colorScheme == .dark ? palette.backgroundDark : palette.backgroundLight }
-    
 
     private let aeroConcepts: [String] = [
         "Induced drag is a consequence of lift itself; eliminating it entirely would require infinite wingspan.",
@@ -66,32 +65,26 @@ struct HomeView: View {
         "Progress is made by those willing to look foolish asking simple questions."
     ]
 
-
-
-
-
     var body: some View
     {
-        GeometryReader
-        { geo in
-            ScrollView
-            {
-                VStack(alignment: .leading, spacing: 20)
-                {
-                    
-                    VStack(alignment: .leading, spacing: 8)
-                    {
+        let totalProgress = progressManager.totalProgress(using: viewModel.projects)
+
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("AEROLAB")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .textCase(.uppercase)
                             .tracking(1.5)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        
+
                         Text("Home")
                             .font(.system(size: 40, weight: .bold, design: .rounded))
                             .foregroundColor(textColor)
-                        
+
                         Rectangle()
                             .fill(accentColor.opacity(0.4))
                             .frame(width: 50, height: 4)
@@ -99,7 +92,7 @@ struct HomeView: View {
                     }
                     .padding(.horizontal)
                     .padding(.top, 20)
-                    
+
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 8) {
                             Image(systemName: "books.vertical.circle.fill")
@@ -109,7 +102,7 @@ struct HomeView: View {
                                     Color(red: 0.80, green: 0.70, blue: 0.60)
                                 )
                                 .font(.title2)
-                            
+
                             Text("Learning Progress")
                                 .font(.headline)
                                 .bold()
@@ -119,7 +112,7 @@ struct HomeView: View {
                         ProgressView(value: progressManager.totalProgress(using: viewModel.projects))
                             .tint(accentColor)
                             .frame(width: geo.size.width * 0.35)
-                        
+
                         Text("\(Int(progressManager.totalProgress(using: viewModel.projects) * 100))% completed")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
@@ -130,9 +123,22 @@ struct HomeView: View {
                     .shadow(color: Color.gray.opacity(0.3), radius: 5, x: 0, y: 3)
                     .cornerRadius(20)
                     .padding(.horizontal)
+                    .onChange(of: totalProgress) { newValue in
+                        if newValue >= 0.25 {
+                            BadgeManager.shared.unlockBadge(withTitle: "25% Complete")
+                        }
+                        if newValue >= 0.50 {
+                            BadgeManager.shared.unlockBadge(withTitle: "50% Complete")
+                        }
+                        if newValue >= 0.90 {
+                            BadgeManager.shared.unlockBadge(withTitle: "Nearly There")
+                        }
+                        if newValue >= 1.0 {
+                            BadgeManager.shared.unlockBadge(withTitle: "Completed All Lessons")
+                        }
+                    }
 
-                    
-                    
+
                     VStack(alignment: .leading, spacing: 8)
                     {
                         HStack
@@ -144,22 +150,22 @@ struct HomeView: View {
                                     Color(red: 1.00, green: 0.88, blue: 0.58)
                                 )
                                 .font(.title2)
-                            
+
                             Text("Average Score")
                                 .font(.headline)
                                 .foregroundStyle(textColor)
                         }
-                        
+
                         let avgScore = progressManager.averageQuizScore()
-                        
+
                         ZStack {
-                            
+
                             Circle()
                                 .stroke(
                                     Color.gray.opacity(0.3),
                                     style: StrokeStyle(lineWidth: 10, lineCap: .round)
                                 )
-                            
+
                             Circle()
                                 .trim(from: 0, to: CGFloat(avgScore))
                                 .stroke(
@@ -167,7 +173,7 @@ struct HomeView: View {
                                     style: StrokeStyle(lineWidth: 10, lineCap: .round)
                                 )
                                 .rotationEffect(.degrees(-90))
-                            
+
                             Text("\(Int(avgScore * 100))%")
                                 .font(.headline)
                                 .bold()
@@ -177,13 +183,98 @@ struct HomeView: View {
                         .padding(.top)
 
                     }
+                    .onAppear {
+                        awardQuizBadges()
+                    }
+                    .onChange(of: progressManager.quizScores) { _ in
+                        awardQuizBadges()
+                    }
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(backgroundColor.opacity(0.7))
                     .shadow(color: Color.gray.opacity(0.3), radius: 5, x: 0, y: 3)
                     .cornerRadius(20)
                     .padding(.horizontal)
-                    
+
+
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "brain.head.profile")
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(
+                                    Color(red: 0.35, green: 0.55, blue: 0.85),
+                                    Color(red: 0.55, green: 0.75, blue: 1.0)
+                                )
+                                .font(.title2)
+
+                            Text("Lesson Recommendation")
+                                .font(.headline)
+                                .bold()
+                                .foregroundColor(textColor)
+                        }
+
+                        let recommendation: (lesson: String, probabilities: [String: Double]) = {
+                            do {
+                                let recommender = try LessonRecommendationModel()
+                                return try recommender.predict(
+                                    interest_aero: Int64(progressManager.interests["Aerospace"]! * 100),
+                                    interest_maths: Int64(progressManager.interests["Maths"]! * 100),
+                                    interest_materials: Int64(progressManager.interests["Materials"]! * 100),
+                                    interest_data_analysis: Int64(progressManager.interests["Data Analysis"]! * 100),
+                                    avg_score: Int64(progressManager.averageQuizScore() * 100),
+                                    recent_score: Int64(progressManager.averageQuizScore() * 100),
+                                    attempts: 5,
+                                    difficulty_pref: "medium"
+                                )
+                            } catch {
+                                return ("N/A", [:])
+                            }
+                        }()
+
+
+                        Text("AeroLab recommends you try:")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+
+                        Text(recommendation.lesson)
+                            .font(.title2.bold())
+                            .foregroundColor(accentColor)
+                            .padding(.top, 2)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Recommendations are only estimates, based off of your current interests and scores. You can change your interests by viewing the onboarding again.\n\nLessons you may like: ")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .padding(.top, 4)
+
+                            ForEach(
+                                Array(
+                                    recommendation.probabilities
+                                        .sorted(by: { $0.value > $1.value })
+                                        .enumerated()
+                                ),
+                                id: \.element.key
+                            ) { index, item in
+
+                                let lesson = item.key
+                                let prob = item.value
+
+                                if prob > 0.15 {
+                                    Text("\(index + 1). \(lesson)")
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                        }
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(backgroundColor.opacity(0.7))
+                    .shadow(color: Color.gray.opacity(0.3), radius: 5, x: 0, y: 3)
+                    .cornerRadius(20)
+                    .padding(.horizontal)
+
 
                     VStack(alignment: .leading, spacing: 8)
                     {
@@ -193,11 +284,11 @@ struct HomeView: View {
                                 .symbolRenderingMode(.palette)
                                 .foregroundStyle(
                                     Color(red: 0.35, green: 0.55, blue: 0.45),
-                                    Color(red: 0.78, green: 0.90, blue: 0.80)  
+                                    Color(red: 0.78, green: 0.90, blue: 0.80)
                                 )
                                 .font(.title2)
 
-                            Text("Concept")
+                            Text("Daily Concept")
                                 .font(.headline)
                                 .foregroundStyle(textColor)
                         }
@@ -256,44 +347,9 @@ struct HomeView: View {
                     .padding(.horizontal)
 
 
-
-                    VStack(alignment: .leading, spacing: 8)
-                    {
-                        HStack {
-                            Image(systemName: "flame.circle.fill")
-                                .symbolRenderingMode(.palette)
-                                .foregroundStyle(.yellow, .orange)
-                                .font(.title2)
-
-                            Text("Lessons Completed")
-                                .font(.headline)
-                                .foregroundStyle(textColor)
-
-                        }
-
-                        let completed = progressManager.completedLessonCount(using: viewModel.projects)
-                        let total = progressManager.totalLessonCount(using: viewModel.projects)
-                        let inProgress = progressManager.startedLessonCount(using: viewModel.projects)
-
-                        Text("\(completed) of \(total) lessons completed\n\(inProgress) lessons in progress")
-                            .font(.subheadline)
-                            .foregroundColor(textColor)
-                            .padding(.top, 10)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(backgroundColor.opacity(0.7))
-                    .shadow(color: Color.gray.opacity(0.3), radius: 5, x: 0, y: 3)
-                    .cornerRadius(20)
-                    .padding(.horizontal)
-                    
                 }
             }
             .onAppear {
-//                debugBundleResources()
-                testLessonRecommendation()
                 chooseAeroConcept()
                 chooseAeroQuote()
             }
@@ -301,6 +357,18 @@ struct HomeView: View {
         }
     }
 
+    private func awardQuizBadges() {
+        let attempts = progressManager.quizAttemptsCount()
+        let avgScore = progressManager.averageQuizScore()
+
+        if attempts >= 3 {
+            BadgeManager.shared.unlockBadge(withTitle: "Quiz Apprentice")
+        }
+
+        if attempts >= 3 && avgScore >= 0.8 {
+            BadgeManager.shared.unlockBadge(withTitle: "Quiz Master")
+        }
+    }
 
     func chooseAeroConcept() {
         guard !aeroConcepts.isEmpty else { return }
@@ -310,47 +378,6 @@ struct HomeView: View {
     func chooseAeroQuote() {
         guard !aeroQuotes.isEmpty else { return }
         quoteIndex = Int.random(in: 0..<aeroQuotes.count)
-    }
-//
-//    func debugBundleResources() {
-//        print("Bundle path: \(Bundle.main.bundlePath)")
-//
-//        // Check what's in the bundle
-//        if let resourcePath = Bundle.main.resourcePath {
-//            do {
-//                let contents = try FileManager.default.contentsOfDirectory(atPath: resourcePath)
-//                print("Bundle contents: \(contents)")
-//
-//                // Look specifically for mlmodelc
-//                let mlmodels = contents.filter { $0.contains("mlmodel") }
-//                print("ML models found: \(mlmodels)")
-//            } catch {
-//                print("Error listing bundle: \(error)")
-//            }
-//        }
-//
-//        // Try different resource lookups
-//        print("Looking for .mlmodelc: \(Bundle.main.url(forResource: "LessonRecommendation", withExtension: "mlmodelc") ?? "NOT FOUND" as! URL)")
-//        print("Looking for .mlmodel: \(Bundle.main.url(forResource: "LessonRecommendation", withExtension: "mlmodel") ?? "NOT FOUND" as! URL)")
-//    }
-
-    func testLessonRecommendation() {
-        do {
-            let recommender = try LessonRecommendationModel()
-            let result = try recommender.predict(
-                interest_aero: 5,
-                interest_physics: 3,
-                interest_math: 4,
-                avg_score: 85,
-                recent_score: 90,
-                attempts: 10,
-                difficulty_pref: "medium"
-            )
-            print("Recommended: \(result.lesson)")
-            print("Probabilities: \(result.probabilities)")
-        } catch {
-            print("Error: \(error)")
-        }
     }
 }
 

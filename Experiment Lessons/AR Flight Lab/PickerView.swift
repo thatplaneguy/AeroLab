@@ -8,55 +8,51 @@
 import SwiftUI
 
 struct PickerView: View {
-    
+
     let onDataReady: (ExperimentData) -> Void
-    
-    // MARK: - Theme
+
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
-    
+
     private var palette: ThemePalette {
         ThemeManager.themes[lessonThemeColor]!
     }
-    
+
     private var textColor: Color {
         colorScheme == .dark ? palette.textDark : palette.textLight
     }
-    
+
     private var accentColor: Color {
         colorScheme == .dark ? palette.accentDark : palette.accentLight
     }
-    
+
     private var backgroundColor: Color {
         colorScheme == .dark ? palette.backgroundDark : palette.backgroundLight
     }
-    
+
     private var cardColor: Color {
         colorScheme == .dark ? palette.cardDark : palette.cardLight
     }
-    
-    // MARK: - Selection
+
     enum DataOption {
         case manual
         case generate
     }
-    
+
     @State private var selectedOption: DataOption? = nil
-    
-    // MARK: - Manual Paging State
+
     @State private var currentPage: Int = 0
     @State private var swipeProgress: CGFloat = 0
     @State private var pageHeights: [Int: CGFloat] = [:]
     @State var selectedExperimentIndex = 0
     private let totalPages = 3
     private let scale: CGFloat = 0.96
-    
-    // MARK: - Body
+
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                
-                
+
+
                 VStack(spacing: 16) {
                     sourceCard(
                         title: "Use My Own Data",
@@ -64,7 +60,7 @@ struct PickerView: View {
                         symbol: "pencil.and.outline",
                         option: .manual
                     )
-                    
+
                     sourceCard(
                         title: "Generate Sample Data",
                         subtitle: "Flight Lab will aim to generate realistic experimental values",
@@ -73,13 +69,13 @@ struct PickerView: View {
                     )
                 }
                 .padding(.horizontal)
-                
+
                 Group {
                     if selectedOption == .manual {
                         manualCard
                             .transition(.opacity.combined(with: .move(edge: .top)))
                     }
-                    
+
                     if selectedOption == .generate {
                         generateCard
                             .transition(.opacity.combined(with: .move(edge: .top)))
@@ -93,8 +89,7 @@ struct PickerView: View {
             .padding(.bottom, 60)
         }
     }
-    
-    // MARK: - Source Card
+
     private func sourceCard(
         title: String,
         subtitle: String,
@@ -102,22 +97,22 @@ struct PickerView: View {
         option: DataOption
     ) -> some View {
         let selected = selectedOption == option
-        
+
         return HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.title2)
                 .foregroundColor(accentColor)
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.headline.bold())
                     .foregroundColor(textColor)
-                
+
                 Text(subtitle)
                     .font(.caption)
                     .foregroundColor(textColor.opacity(0.7))
             }
-            
+
             Spacer()
         }
         .padding()
@@ -145,10 +140,8 @@ struct PickerView: View {
             }
         }
     }
-    
-    // MARK: - Manual Card
+
     private var manualCard: some View {
-        // Get all manual experiments sorted by UUID
         let experiments = ProgressManager.shared.manualExperiments
 
         return VStack(spacing: 4) {
@@ -164,7 +157,6 @@ struct PickerView: View {
                     .multilineTextAlignment(.center)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
-                    // Picker to select experiment
                     Picker("Select Experiment", selection: $selectedExperimentIndex) {
                         ForEach(0..<experiments.count, id: \.self) { index in
                             let exp = experiments[index]
@@ -177,7 +169,6 @@ struct PickerView: View {
                     Divider()
                         .padding(.bottom,3)
 
-                    // Display info for selected experiment
                     let selectedExp = experiments[selectedExperimentIndex]
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Independent Variable: \(selectedExp.independent)")
@@ -209,7 +200,7 @@ struct PickerView: View {
                 Text("Confirm Selection")
             }
             .cardButton(accentColor)
-            .disabled(experiments.isEmpty) // grey out if no experiments
+            .disabled(experiments.isEmpty)
             .opacity(experiments.isEmpty ? 0.5 : 1.0)
         }
         .padding(.vertical, 22)
@@ -222,18 +213,16 @@ struct PickerView: View {
     }
 
 
-    
-    // MARK: - Height Interpolation
+
     private var interpolatedHeight: CGFloat {
         let current = pageHeights[currentPage] ?? 300
         let nextIndex = currentPage + (swipeProgress > 0 ? 1 : -1)
         let next = pageHeights[nextIndex] ?? current
-        
+
         let t = min(max(abs(swipeProgress), 0), 1)
         return current + (next - current) * t
     }
-    
-    // MARK: - Page
+
     private func page(
         title: String,
         options: [String],
@@ -243,7 +232,7 @@ struct PickerView: View {
             Text(title)
                 .font(.headline.bold())
                 .foregroundColor(textColor)
-            
+
             VStack(spacing: 12) {
                 ForEach(options.indices, id: \.self) { idx in
                     if isLast {
@@ -257,26 +246,25 @@ struct PickerView: View {
                     }
                 }
             }
-            
+
             if isLast {
                 Button("Confirm Selection") { }
                     .cardButton(accentColor)
             }
         }
     }
-    
-    // MARK: - Generate Card
+
     private var generateCard: some View {
         VStack(spacing: 14) {
             Text("Generate Sample Data")
                 .font(.headline.bold())
                 .foregroundColor(textColor)
-            
+
             Text("A random realistic data set will be generated based on a random flight scenario.")
                 .font(.subheadline)
                 .foregroundColor(textColor.opacity(0.7))
                 .multilineTextAlignment(.center)
-            
+
             Button("Confirm Selection") {
                 let scenario = SampleScenario.allCases.randomElement()!
                 let data = SampleDataGenerator.generate(scenario: scenario)
@@ -291,14 +279,13 @@ struct PickerView: View {
         .padding(.horizontal, 12)
         .scaleEffect(scale)
     }
-    
-    // MARK: - Dot Helpers
+
     private func dotScale(_ index: Int) -> CGFloat {
         let position = CGFloat(index - currentPage)
         let influence = abs(position - swipeProgress)
         return max(0.9, 1.25 - influence * 0.35)
     }
-    
+
     private func dotOpacity(_ index: Int) -> Double {
         let position = CGFloat(index - currentPage)
         let influence = abs(position - swipeProgress)
@@ -306,22 +293,21 @@ struct PickerView: View {
     }
 }
 
-// MARK: - Focusable Field
 struct FocusableField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
-    
+
     let placeholder: String
     let background: Color
     let accent: Color
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
-    
+
     private var textColor: Color {
         let palette = ThemeManager.themes[lessonThemeColor]!
         return colorScheme == .dark ? palette.textDark : palette.textLight
     }
-    
+
     var body: some View {
         TextField(placeholder, text: $text)
             .focused($focused)
@@ -340,13 +326,12 @@ struct FocusableField: View {
     }
 }
 
-// MARK: - Toggle Component
 struct Toggle: View {
     let option: String
     let background: Color
     let accent: Color
     @State private var isOn = false
-    
+
     var body: some View {
         HStack {
             Text(option)
@@ -364,9 +349,8 @@ struct Toggle: View {
     }
 }
 
-// MARK: - Helpers
 extension View {
-    
+
     func readHeight(_ onChange: @escaping (CGFloat) -> Void) -> some View {
         background(
             GeometryReader { proxy in
@@ -388,46 +372,5 @@ extension View {
     }
 }
 
-#Preview {
-    PickerView { data in
-      
-    }
-}
-
-#Preview("PickerView – data flow test") {
-    PickerPreviewHarness()
-}
-
-struct PickerPreviewHarness: View {
-    @State private var receivedData: ExperimentData?
-
-    var body: some View {
-        VStack(spacing: 20) {
-            PickerView { data in
-                receivedData = data
-            }
-
-            if let data = receivedData {
-                Text("✅ Data received")
-                    .font(.headline)
-                    .foregroundColor(.green)
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Source: \(data.source.rawValue)")
-                    Text("Independent: \(data.independent)")
-                    Text("Dependent: \(data.dependent)")
-                    Text("Points: \(data.points.count)")
-                }
-                .font(.caption)
-                .multilineTextAlignment(.leading)
-            } else {
-                Text("❌ No data yet")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .padding()
-    }
-}
 
 

@@ -19,14 +19,12 @@ struct AirfoilCrossSection: View {
             
             
             ZStack {
-                // MARK: Airfoil Fill & Outline
+
                 AirfoilShapeView(closed: true)
                     .fill(Color.colorBeige.opacity(0.3))
                 AirfoilShapeView(closed: false)
                     .stroke(Color.colorBeige, lineWidth: 2)
                     .frame(width: 300, height: 120)
-                
-                // MARK: Airflow Arrows (Top - faster flow / lower pressure)
                 
                 HStack(spacing: 45) {
                     ForEach(0..<4, id: \.self) { _ in
@@ -37,7 +35,6 @@ struct AirfoilCrossSection: View {
                 }
                 .offset(y: -45)
 
-                // Bottom airflow arrows (slower, more)
                 HStack(spacing: 25) {
                     ForEach(0..<7, id: \.self) { _ in
                         Image(systemName: "arrow.right")
@@ -47,8 +44,6 @@ struct AirfoilCrossSection: View {
                 }
                 .offset(y: 40)
 
-                
-                // MARK: Pressure Labels
                 VStack {
                     Text("Low Pressure")
                         .font(.caption2)
@@ -72,7 +67,6 @@ struct AirfoilCrossSection: View {
     }
 }
 
-// MARK: - Airfoil Shape
 struct AirfoilShapeView: Shape {
     var closed: Bool = true
     
@@ -81,7 +75,7 @@ struct AirfoilShapeView: Shape {
         let originX: CGFloat = rect.minX + rect.width * 0.05
         let originY: CGFloat = rect.midY
         
-        let t: CGFloat = 0.12  // thickness (12%)
+        let t: CGFloat = 0.12  // thickness %
         let m: CGFloat = 0.02  // camber
         let p: CGFloat = 0.4   // max camber location
         let samples = 60

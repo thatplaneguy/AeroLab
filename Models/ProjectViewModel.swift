@@ -21,8 +21,8 @@ class ProjectViewModel: ObservableObject
         Project(title: "Lesson 1: Basic Data Analysis", category: "Data Analysis"),
         Project(title: "Lesson 2: Forming Conclusions", category: "Data Analysis"),
 
-        Project(title: "Lesson 1", category: "Materials"),
-        Project(title: "Lesson 2", category: "Materials"),
+        Project(title: "Lesson 1: Properties & Selection", category: "Materials"),
+        Project(title: "Lesson 2: Manufacturing & Forming", category: "Materials"),
 
     ]
 }

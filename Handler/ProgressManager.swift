@@ -11,11 +11,10 @@ import SwiftUI
 class ProgressManager: ObservableObject {
     static let shared = ProgressManager()
 
-    // Track progress per lesson
     @Published var lessonProgress: [String: Double] = [:]
     @Published private(set) var quizScores: [String: Double] = [:]
     @Published var arDidRequestContinue: Bool = false
-    
+
     @Published var currentExperimentData: ExperimentData?
     @Published var generatedGraphSettings: [UUID: GraphCustomizationModel] = [:]
 
@@ -23,7 +22,7 @@ class ProgressManager: ObservableObject {
 
     @Published var interests: [String: Double] = [
         "Aerospace": 0.5,
-        "Programming": 0.5,
+        "Maths": 0.5,
         "Materials": 0.5,
         "Data Analysis": 0.5
     ]
@@ -37,12 +36,11 @@ class ProgressManager: ObservableObject {
         load()
     }
 
-    /// Update a specific lesson's progress (0.0 - 1.0)
     func updateProgress(for lesson: String, to value: Double) {
         lessonProgress[lesson] = min(max(value, 0.0), 1.0)
         save()
     }
-    
+
     func resetAllProgress() {
         lessonProgress = [:]
         quizScores = [:]
@@ -50,21 +48,24 @@ class ProgressManager: ObservableObject {
         save()
         interests = [
             "Aerospace": 0.5,
-            "Programming": 0.5,
+            "Maths": 0.5,
             "Materials": 0.5,
             "Data Analysis": 0.5
         ]
     }
 
-    /// Average progress across all lessons
+    func quizAttemptsCount() -> Int {
+        return quizScores.count
+    }
+
     func totalProgress(using projects: [Project]) -> Double {
         guard !projects.isEmpty else { return 0.0 }
-        
-        
+
+
         let total = projects.map { project in
             lessonProgress[project.title] ?? 0.0
         }.reduce(0, +)
-        
+
         return total / Double(projects.count)
     }
 
@@ -85,14 +86,9 @@ class ProgressManager: ObservableObject {
         }.count
     }
 
-    /// Optional: progress for a single lesson
     func progress(for lesson: String) -> Double {
         lessonProgress[lesson] ?? 0
     }
-    
-
-    
-    ///  Experiment Lifecycle
 
     func startNewExperiment(_ data: ExperimentData) {
         currentExperimentData = data
@@ -102,20 +98,17 @@ class ProgressManager: ObservableObject {
         currentExperimentData = nil
     }
 
-    /// Returns true if the quiz has already been completed
     func hasCompletedQuiz(for lesson: String) -> Bool {
         quizScores[lesson] != nil
     }
 
 
-    /// Saves quiz score only once (0.0–1.0)
     func submitQuizScore(for lesson: String, score: Double) {
-        guard quizScores[lesson] == nil else { return } // LOCK
+        guard quizScores[lesson] == nil else { return }
         quizScores[lesson] = min(max(score, 0), 1)
         save()
     }
 
-    /// Average score across completed quizzes only
     func averageQuizScore() -> Double {
         guard !quizScores.isEmpty else { return 0 }
         let total = quizScores.values.reduce(0, +)
@@ -123,18 +116,18 @@ class ProgressManager: ObservableObject {
     }
 
     func quizScore(for lesson: String, totalQuestions: Int) -> Int? {
-            guard let percentage = quizScores[lesson] else { return nil }
-            return Int(round(percentage * Double(totalQuestions)))
-        }
-    
-    
-    // MARK: - Persistence
+        guard let percentage = quizScores[lesson] else { return nil }
+        return Int(round(percentage * Double(totalQuestions)))
+    }
+
+
     private func save() {
         do {
             let payload = PersistedData(
                 lessonProgress: lessonProgress,
                 quizScores: quizScores,
-                manualExperiments: manualExperiments
+                manualExperiments: manualExperiments,
+                interests: interests
             )
             let data = try JSONEncoder().encode(payload)
             try data.write(to: saveURL)
@@ -151,10 +144,17 @@ class ProgressManager: ObservableObject {
             lessonProgress = decoded.lessonProgress
             quizScores = decoded.quizScores
             manualExperiments = decoded.manualExperiments
+            interests = decoded.interests
         } catch {
             lessonProgress = [:]
             quizScores = [:]
             manualExperiments = []
+            interests = [
+                "Aerospace": 0.5,
+                "Maths": 0.5,
+                "Materials": 0.5,
+                "Data Analysis": 0.5
+            ]
         }
     }
 
@@ -162,6 +162,7 @@ class ProgressManager: ObservableObject {
         let lessonProgress: [String: Double]
         let quizScores: [String: Double]
         let manualExperiments: [ExperimentData]
+        let interests: [String: Double]
     }
 
 }

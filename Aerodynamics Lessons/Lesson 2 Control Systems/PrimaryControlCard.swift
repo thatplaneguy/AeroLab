@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct PrimaryControlCard: View {
-    
+
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
     @Environment(\.colorScheme) private var colorScheme
-    
-    
+
+
     private var currentPalette: ThemePalette {
         ThemeManager.themes[lessonThemeColor] ?? ThemeManager.themes["default"]!
     }
@@ -24,7 +24,7 @@ struct PrimaryControlCard: View {
     private var textColor: Color {
         colorScheme == .dark ? currentPalette.textDark : currentPalette.textLight
     }
-    
+
     let cardHeight: CGFloat
     private let planeSize: CGFloat = 80
 
@@ -89,7 +89,6 @@ struct PrimaryControlCard: View {
 
                     ForEach(arrows) { arrow in
                         VStack(spacing: 4) {
-                            // Roll text above arrow
                             if arrow.type == .roll {
                                 Text(arrow.label)
                                     .font(.system(size: 15, weight: .bold, design: .rounded))
@@ -97,13 +96,12 @@ struct PrimaryControlCard: View {
                             }
 
                             arrowShape(for: arrow)
-                                .contentShape(Rectangle()) // HITBOX only on arrow
+                                .contentShape(Rectangle())
                                 .onTapGesture {
                                     generator.impactOccurred()
                                     withAnimation(.spring()) { selectedArrow = arrow }
                                 }
 
-                            // Yaw label beneath
                             if arrow.type == .yaw {
                                 Text(arrow.label)
                                     .font(.system(size: 15, weight: .bold, design: .rounded))
@@ -113,7 +111,6 @@ struct PrimaryControlCard: View {
                         .offset(arrow.offset)
                     }
 
-                    // Pitch label closer to arrow
                     if let pitch = arrows.first(where: { $0.type == .pitch }) {
                         Text(pitch.label)
                             .font(.system(size: 15, weight: .bold, design: .rounded))
@@ -123,7 +120,7 @@ struct PrimaryControlCard: View {
                 }
                 Spacer()
             }
-            .padding(.top, 40) // previous 30 + 10 extra
+            .padding(.top, 40)
 
             if let arrow = selectedArrow { infoPanel(for: arrow) }
         }
@@ -133,9 +130,9 @@ struct PrimaryControlCard: View {
     @ViewBuilder
     func arrowShape(for arrow: ControlArrow) -> some View {
         switch arrow.type {
-        case .pitch: PitchArrow(length: arrow.size, color: arrow.color)
-        case .roll: RollArcArrow(radius: arrow.size, color: arrow.color)
-        case .yaw: YawArcArrow(radius: arrow.size, color: arrow.color)
+            case .pitch: PitchArrow(length: arrow.size, color: arrow.color)
+            case .roll: RollArcArrow(radius: arrow.size, color: arrow.color)
+            case .yaw: YawArcArrow(radius: arrow.size, color: arrow.color)
         }
     }
 
@@ -160,7 +157,6 @@ struct PrimaryControlCard: View {
     }
 }
 
-// PITCH ARROW
 struct PitchArrow: View {
     let length: CGFloat
     let color: Color
@@ -174,7 +170,6 @@ struct PitchArrow: View {
     }
 }
 
-// ROLL ARC ARROW
 struct RollArcArrow: View {
     let radius: CGFloat
     let color: Color
@@ -212,7 +207,6 @@ struct RollArcArrow: View {
     }
 }
 
-// YAW ARC ARROW (MIRRORED 180º, final tweaks)
 struct YawArcArrow: View {
     let radius: CGFloat
     let color: Color
@@ -233,13 +227,11 @@ struct YawArcArrow: View {
                 }
                 .stroke(color, lineWidth: 4)
 
-                // Left arrowhead: moved up+right, rotated slightly anticlockwise
                 ArrowHead().fill(color)
                     .frame(width: 12, height: 9)
-                    .rotationEffect(.degrees(87)) // -3 degrees
+                    .rotationEffect(.degrees(87))
                     .position(x: start.x, y: start.y - 3)
 
-                // Right arrowhead: moved right+down
                 ArrowHead().fill(color)
                     .frame(width: 13, height: 9)
                     .rotationEffect(.degrees(180))
@@ -250,7 +242,6 @@ struct YawArcArrow: View {
     }
 }
 
-// ARROWHEAD SHAPE
 struct ArrowHead: Shape {
     func path(in rect: CGRect) -> Path {
         Path { p in

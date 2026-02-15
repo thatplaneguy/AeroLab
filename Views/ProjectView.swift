@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-let categoryColors: [String: Color] =
-[
+let categoryColors: [String: Color] = [
     "Aerodynamics": Color.colorBlue,
     "Materials": Color.colorBeige,
     "Data Analysis": Color.colorYellow,
@@ -16,8 +15,7 @@ let categoryColors: [String: Color] =
     "All": Color.colorPeach
 ]
 
-let textCategoryColors: [String: Color] =
-[
+let textCategoryColors: [String: Color] = [
     "Aerodynamics": Color.colorDarkBlue,
     "Materials": Color.colorDarkBeige,
     "Data Analysis": Color.colorDarkYellow,
@@ -26,36 +24,27 @@ let textCategoryColors: [String: Color] =
 ]
 
 
-struct ProjectView: View
-{
+struct ProjectView: View {
     @StateObject private var viewModel = ProjectViewModel()
     @State private var searchText = ""
     @State private var selectedCategory = "All"
     @State private var path = NavigationPath()
-    
+
     let categories = ["All", "Aerodynamics", "Materials", "Data Analysis", "Experiment"]
-    
-    var filteredProjects: [Project]
-    {
-        viewModel.projects.filter
-        { project in
+
+    var filteredProjects: [Project] {
+        viewModel.projects.filter { project in
             (selectedCategory == "All" || project.category == selectedCategory) &&
             (searchText.isEmpty || project.title.lowercased().contains(searchText.lowercased()))
         }
     }
-    
-    var body: some View
-    {
-        NavigationStack(path: $path)
-        {
-            VStack
-            {
-                ScrollView(.horizontal, showsIndicators: false)
-                {
-                    HStack
-                    {
-                        ForEach(categories, id: \.self)
-                        { category in
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            VStack {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(categories, id: \.self) { category in
                             Text(category)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
@@ -64,21 +53,20 @@ struct ProjectView: View
                                 .bold()
                                 .cornerRadius(12)
                                 .onTapGesture
-                                {
-                                    let generator = UIImpactFeedbackGenerator(style: .light)
-                                    generator.impactOccurred()
-                                    
-                                    withAnimation(.easeInOut)
-                                    {
-                                        selectedCategory = category
-                                    }
+                            {
+                                let generator = UIImpactFeedbackGenerator(style: .light)
+                                generator.impactOccurred()
+
+                                withAnimation(.easeInOut) {
+                                    selectedCategory = category
                                 }
+                            }
                         }
                     }
                     .padding(.horizontal)
                 }
                 .padding(.top)
-                
+
                 TextField("Search projects...", text: $searchText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .padding(.vertical, 14)
@@ -90,21 +78,17 @@ struct ProjectView: View
                     )
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
-                
-                ScrollView
-                {
-                    LazyVStack(spacing: 16)
-                    {
-                        ForEach(filteredProjects)
-                        {
+
+                ScrollView {
+                    LazyVStack(spacing: 16) {
+                        ForEach(filteredProjects) {
                             project in
-                            
-                            NavigationLink(value: project)
-                            {
+
+                            NavigationLink(value: project) {
                                 ProjectCard(project: project)
                                     .padding(.horizontal)
                                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                                    .contentShape(Rectangle()) // ensures entire card is tappable
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(PlainButtonStyle())
                         }
@@ -114,9 +98,8 @@ struct ProjectView: View
                 .animation(.easeInOut, value: searchText)
             }
             .padding(.top, 10)
-            
-            .navigationDestination(for: Project.self)
-            { project in
+
+            .navigationDestination(for: Project.self) { project in
                 LessonControllerView(lessonName: project.title, project: project, path: $path)
             }
         }
@@ -124,15 +107,12 @@ struct ProjectView: View
     }
 }
 
-struct ProjectCard: View
-{
+struct ProjectCard: View {
     @ObservedObject var project: Project
     @EnvironmentObject var progressManager: ProgressManager
-    
-    var body: some View
-    {
-        VStack(alignment: .leading, spacing: 12)
-        {
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(project.title)
                     .font(.headline)
@@ -145,11 +125,11 @@ struct ProjectCard: View
                     .background(categoryColors[project.category] ?? Color.black)
                     .cornerRadius(8)
             }
-            
+
             Text(lessonStatus(for: project))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
-            
+
             ProgressView(value: progressManager.progress(for: project.title))
                 .tint(Color.colorPeach)
                 .frame(height: 8)
@@ -162,17 +142,17 @@ struct ProjectCard: View
                 .shadow(color: Color.black.opacity(0.1), radius: 6, x: 0, y: 4)
         )
     }
-    
+
     func lessonStatus(for project: Project) -> String {
         let progress = ProgressManager.shared.progress(for: project.title)
-        
+
         switch progress {
-        case 0:
-            return "Not Started"
-        case 1:
-            return "Complete"
-        default:
-            return "In Progress"
+            case 0:
+                return "Not Started"
+            case 1:
+                return "Complete"
+            default:
+                return "In Progress"
         }
     }
 

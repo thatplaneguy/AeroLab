@@ -11,8 +11,8 @@ import SwiftUI
 struct MyApp: App
 {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    
     @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore: Bool = false
+
     static let sharedSettings = AppSettings()
     @StateObject private var settings = sharedSettings
     @StateObject private var progressManager = ProgressManager.shared
@@ -34,14 +34,13 @@ struct MyApp: App
                     .environmentObject(progressManager)
                     .preferredColorScheme(settings.isDarkMode ? .dark : .light)
                 
-                // Global banner overlay sits on top
+                // banner overlay for badges
                 GlobalBannerOverlay()
             }
         }
     }
 
 }
-
 
 struct GlobalBannerOverlay: View {
     @ObservedObject var manager = BadgeManager.shared
@@ -64,11 +63,6 @@ struct GlobalBannerOverlay: View {
         .animation(.spring(response: 0.32, dampingFraction: 0.78), value: manager.showBanner)
     }
 }
-
-
-
-
-
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {

@@ -44,7 +44,7 @@ let package = Package(
             path: ".",
             resources: [
                 .process("Resources"),
-                .copy("MLModels"),
+                .copy("MLModels")
             ]
         )
     ],

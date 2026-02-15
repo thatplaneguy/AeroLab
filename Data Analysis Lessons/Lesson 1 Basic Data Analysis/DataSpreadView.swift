@@ -25,7 +25,7 @@ struct DataSpreadView: View {
             onPrevious: {
                 path.removeLast()
             },
-            
+
         ) {
             Text("""
                 Once data has been collected, what happens next?
@@ -58,12 +58,12 @@ struct DataSpreadView: View {
                 Two aircraft can have the same mean performance but differing spreads. In engineering, reliability and predictability is preferred rather than hoping that it is optimal on average, which is why spread is a more valuable description of data rather than its peak performance.
                 ​
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
-            
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
+
         }
     }
 }

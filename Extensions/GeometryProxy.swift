@@ -12,10 +12,10 @@ extension GeometryProxy
     var screenWidth: CGFloat { size.width }
     var screenHeight: CGFloat { size.height }
     var isLargeScreen: Bool { screenWidth > 800 }
-    
+
     var width: CGFloat { min(screenWidth, 1000) }
     var height: CGFloat { min(screenHeight, 1300) }
-    
+
     var titleSize: CGFloat { isLargeScreen ? width * 0.08 : width * 0.12 }
     var imageSize: CGFloat { isLargeScreen ? width * 0.25 : width * 0.5 }
     var textSize: CGFloat { isLargeScreen ? width * 0.035 : width * 0.045 }

@@ -10,7 +10,6 @@ import SwiftUI
 @MainActor
 let onboardingPages: [OnboardingPage] =
 [
-    // Welcome Page
     OnboardingPage(
         imageName: "",
         title: "Welcome to AeroLab",
@@ -23,19 +22,17 @@ let onboardingPages: [OnboardingPage] =
             ZStack {
                 RoundedRectangle(cornerRadius: 20)
                     .fill(Color.black)
-                
+
                 VStack {
                     Spacer()
-                    
-                    // Small white plane above earth
+
                     Image(systemName: "paperplane.fill")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 30, height: 30)
                         .foregroundColor(.white)
                         .padding(.bottom, 10)
-                    
-                    // Earth at center
+
                     Image(systemName: "globe.europe.africa.fill")
                         .resizable()
                         .scaledToFit()
@@ -47,15 +44,14 @@ let onboardingPages: [OnboardingPage] =
                                 endPoint: .bottom
                             )
                         )
-                    
+
                     Spacer()
                 }
                 .padding(.vertical, 20)
             }
         )
     ),
-    
-    // Principles Page
+
     OnboardingPage(
         imageName: "",
         title: "Basic Principles",
@@ -68,12 +64,11 @@ let onboardingPages: [OnboardingPage] =
             ZStack {
                 RoundedRectangle(cornerRadius: 20)
                     .fill(Color.white)
-                
+
                 GeometryReader { geo in
                     let center = CGPoint(x: geo.size.width/2, y: geo.size.height/2)
-                    
+
                     ZStack {
-                        // Upwards arrow
                         VStack(spacing: 0) {
                             Triangle()
                                 .fill(Color.colorBlue)
@@ -84,8 +79,7 @@ let onboardingPages: [OnboardingPage] =
                                 .frame(width: 6, height: 60)
                         }
                         .position(x: center.x, y: center.y - 40)
-                        
-                        // Downwards arrow
+
                         VStack(spacing: 0) {
                             Rectangle()
                                 .fill(Color.colorPeach)
@@ -96,14 +90,12 @@ let onboardingPages: [OnboardingPage] =
                                 .rotationEffect(.degrees(180))
                         }
                         .position(x: center.x, y: center.y + 30)
-                        
-                        // Dot overlay
+
                         Circle()
                             .fill(Color.black)
                             .frame(width: 20, height: 20)
                             .position(center)
-                        
-                        // Label
+
                         Text("A Simple Force Diagram")
                             .font(.caption.bold())
                             .position(x: center.x, y: center.y + 80)
@@ -115,8 +107,7 @@ let onboardingPages: [OnboardingPage] =
             }
         )
     ),
-    
-    // Experiment Page
+
     OnboardingPage(
         imageName: "",
         title: "Experiment",
@@ -130,7 +121,7 @@ let onboardingPages: [OnboardingPage] =
                 RoundedRectangle(cornerRadius: 20)
                     .fill(Color.white)
                     .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
-                
+
                 VStack(spacing: 0) {
                     let data: [[String]] = [
                         ["Mass", "Span", "Distance"],
@@ -140,7 +131,7 @@ let onboardingPages: [OnboardingPage] =
                         ["110", "35", "80"],
                         ["130", "40", "90"]
                     ]
-                    
+
                     ForEach(0..<data.count, id: \.self) { rowIndex in
                         HStack(spacing: 0) {
                             ForEach(0..<data[rowIndex].count, id: \.self) { colIndex in
@@ -151,7 +142,7 @@ let onboardingPages: [OnboardingPage] =
                                     .padding(6)
                                     .background(rowIndex == 0 ? Color.gray.opacity(0.15) : Color.clear)
                                     .border(Color.gray.opacity(0.5), width: 0.5)
-                                    .lineLimit(1) // keep all text on single line
+                                    .lineLimit(1)
                             }
                         }
                         .opacity(rowIndex == data.count - 1 ? 0.5 : 1)
@@ -159,11 +150,10 @@ let onboardingPages: [OnboardingPage] =
                 }
                 .padding()
             }
-            .padding()
+                .padding()
         )
     ),
-    
-    // Analyse Page
+
     OnboardingPage(
         imageName: "",
         title: "Analyse",
@@ -177,13 +167,12 @@ let onboardingPages: [OnboardingPage] =
                 RoundedRectangle(cornerRadius: 20)
                     .fill(Color.white)
                     .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
-                
+
                 VStack {
                     GeometryReader { geo in
                         let width = geo.size.width
                         let height = geo.size.height
-                        
-                        // Sample data points including origin and 3 close to origin
+
                         let data: [(x: CGFloat, y: CGFloat)] = [
                             (0, 0),
                             (10, 5),
@@ -194,27 +183,25 @@ let onboardingPages: [OnboardingPage] =
                             (80, 60),
                             (90, 75)
                         ]
-                        
+
                         let maxX: CGFloat = 100
                         let maxY: CGFloat = 80
-                        
+
                         ZStack {
-                            // Axes
                             Path { path in
                                 path.move(to: CGPoint(x: 40, y: height - 30))
                                 path.addLine(to: CGPoint(x: 40, y: 20))
-                                
+
                                 path.move(to: CGPoint(x: 40, y: height - 30))
                                 path.addLine(to: CGPoint(x: width - 20, y: height - 30))
                             }
                             .stroke(Color.black, lineWidth: 1)
-                            
-                            // Line graph
+
                             Path { path in
                                 for (index, point) in data.enumerated() {
                                     let xPos = 40 + ((width - 60) * point.x / maxX)
                                     let yPos = (height - 30) - ((height - 50) * point.y / maxY)
-                                    
+
                                     if index == 0 {
                                         path.move(to: CGPoint(x: xPos, y: yPos))
                                     } else {
@@ -223,25 +210,23 @@ let onboardingPages: [OnboardingPage] =
                                 }
                             }
                             .stroke(Color.colorBlue, lineWidth: 2)
-                            
-                            // Points
+
                             ForEach(0..<data.count, id: \.self) { i in
                                 let xPos = 40 + ((width - 60) * data[i].x / maxX)
                                 let yPos = (height - 30) - ((height - 50) * data[i].y / maxY)
-                                
+
                                 Circle()
                                     .fill(Color.colorPeach)
                                     .frame(width: 8, height: 8)
                                     .position(x: xPos, y: yPos)
                             }
-                            
-                            // Axis labels
+
                             Text("Distance (cm)")
                                 .font(.caption)
                                 .rotationEffect(.degrees(-90))
                                 .position(x: 15, y: height / 2)
                                 .foregroundStyle(Color.black)
-                            
+
                             Text("Mass (g)")
                                 .font(.caption)
                                 .position(x: width / 2, y: height - 5)
@@ -253,8 +238,7 @@ let onboardingPages: [OnboardingPage] =
             }
         )
     ),
-    
-    // STEM / Career Page
+
     OnboardingPage(
         imageName: "",
         title: "STEM Pathways",
@@ -302,14 +286,13 @@ let onboardingPages: [OnboardingPage] =
                         .frame(width: 50, height: 4)
                 }
             }
-            .padding()
-            .background(RoundedRectangle(cornerRadius: 15).fill(Color.white))
-            .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 3)
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 15).fill(Color.white))
+                .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 3)
         )
     ),
 
 
-    // Interests Page (Flat Card, no scrolling)
     OnboardingPage(
         imageName: "",
         title: "Your Interests",
@@ -339,14 +322,13 @@ struct Triangle: Shape {
 
 @MainActor
 struct InterestsOnboardingView: View {
-    @State private var localInterests: [String: Double] = ProgressManager.shared.interests
+    @ObservedObject private var progressManager = ProgressManager.shared
 
     var body: some View {
-
         VStack(spacing: 20) {
             Spacer()
 
-            ForEach(Array(localInterests.keys), id: \.self) { interest in
+            ForEach(Array(progressManager.interests.keys), id: \.self) { interest in
                 VStack(alignment: .leading) {
                     Text(interest)
                         .font(.caption.bold())
@@ -355,19 +337,16 @@ struct InterestsOnboardingView: View {
                     HStack {
                         Slider(
                             value: Binding(
-                                get: { localInterests[interest]! },
+                                get: { progressManager.interests[interest]! },
                                 set: { newValue in
-                                    localInterests[interest] = newValue
-                                    Task { @MainActor in
-                                        ProgressManager.shared.interests[interest] = newValue
-                                    }
+                                    progressManager.interests[interest] = newValue
                                 }
                             ),
                             in: 0...1
                         )
                         .accentColor(Color.colorPeach)
 
-                        Text("\(Int((localInterests[interest]! * 100).rounded()))%")
+                        Text("\(Int((progressManager.interests[interest]! * 100).rounded()))%")
                             .font(.caption.bold())
                             .foregroundColor(.black)
                             .frame(width: 40, alignment: .trailing)

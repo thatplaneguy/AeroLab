@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// MARK: - Data Model
+
 struct ArrowInfo: Identifiable, Equatable {
     let id = UUID()
     let label: String
@@ -31,8 +31,8 @@ struct ForcesDiagramCard: View {
 
     @AppStorage("lessonThemeColor") private var lessonThemeColor: String = "default"
     @Environment(\.colorScheme) private var colorScheme
-    
-    
+
+
     private var currentPalette: ThemePalette {
         ThemeManager.themes[lessonThemeColor] ?? ThemeManager.themes["default"]!
     }
@@ -44,7 +44,7 @@ struct ForcesDiagramCard: View {
     private var textColor: Color {
         colorScheme == .dark ? currentPalette.textDark : currentPalette.textLight
     }
-    
+
     private var arrows: [ArrowInfo] {
         [
             ArrowInfo(
@@ -88,21 +88,20 @@ struct ForcesDiagramCard: View {
 
     private func arrowFrameWidth(for arrow: ArrowInfo) -> CGFloat {
         switch arrow.direction {
-        case .left, .right: return arrow.length + 40
-        case .up, .down: return 30
+            case .left, .right: return arrow.length + 40
+            case .up, .down: return 30
         }
     }
 
     private func arrowFrameHeight(for arrow: ArrowInfo) -> CGFloat {
         switch arrow.direction {
-        case .up, .down: return arrow.length + 20
-        case .left, .right: return 30
+            case .up, .down: return arrow.length + 20
+            case .left, .right: return 30
         }
     }
 
     var body: some View {
         ZStack {
-            // Background tap
             LinearGradient(
                 gradient: Gradient(colors: [cardColor.opacity(1), cardColor.opacity(0.9)]),
                 startPoint: .topLeading,
@@ -115,7 +114,6 @@ struct ForcesDiagramCard: View {
                 }
             }
 
-            // Plane + Arrows
             VStack {
                 ZStack {
                     Image(systemName: "airplane")
@@ -135,13 +133,13 @@ struct ForcesDiagramCard: View {
                                 arrowLength: arrow.length,
                                 overlayTextAboveArrow: arrow.overlayTextAboveArrow
                             )
-                            .fixedSize() // ensures text doesn't wrap
+                            .fixedSize()
                         }
                         .frame(
                             width: max(arrowFrameWidth(for: arrow), 60),
                             height: max(arrowFrameHeight(for: arrow), 40)
                         )
-                        .contentShape(Rectangle()) // entire arrow + label tappable
+                        .contentShape(Rectangle())
                         .offset(arrow.offset)
                         .onTapGesture {
                             generator.impactOccurred()
@@ -156,7 +154,6 @@ struct ForcesDiagramCard: View {
             .padding(.horizontal, 24)
             .padding(.top, 40)
 
-            // Bottom overlay card
             if let arrow = selectedArrow {
                 VStack {
                     Spacer()
@@ -187,10 +184,8 @@ struct ForcesDiagramCard: View {
     }
 }
 
-// MARK: - Arrow Direction
 enum Direction { case up, down, left, right }
 
-// MARK: - ForceArrow
 struct ForceArrow: View {
     let label: String
     let color: Color
@@ -216,7 +211,6 @@ struct ForceArrow: View {
                 .offset(direction.arrowheadOffset(length: arrowLength / 2 + 3))
                 .shadow(color: color.opacity(0.5), radius: 3, x: 0, y: 2)
 
-            // Labels
             if overlayTextAboveArrow && direction.isHorizontal {
                 Text(label)
                     .font(.system(size: 14, weight: .bold, design: .rounded))
@@ -227,7 +221,7 @@ struct ForceArrow: View {
                 Text(label)
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(color)
-                    .fixedSize() // keeps text on one line
+                    .fixedSize()
                     .offset(direction.labelOffset(length: arrowLength / 2 + 8))
                     .shadow(color: .black.opacity(0.15), radius: 1, x: 0, y: 1)
             }
@@ -236,41 +230,39 @@ struct ForceArrow: View {
     }
 }
 
-// MARK: - Direction Extension
 private extension Direction {
     var isVertical: Bool { self == .up || self == .down }
     var isHorizontal: Bool { self == .left || self == .right }
 
     var rotation: Angle {
         switch self {
-        case .up: return .degrees(0)
-        case .down: return .degrees(180)
-        case .left: return .degrees(270)
-        case .right: return .degrees(90)
+            case .up: return .degrees(0)
+            case .down: return .degrees(180)
+            case .left: return .degrees(270)
+            case .right: return .degrees(90)
         }
     }
 
     func arrowheadOffset(length: CGFloat) -> CGSize {
         switch self {
-        case .up: return CGSize(width: 0, height: -length)
-        case .down: return CGSize(width: 0, height: length)
-        case .left: return CGSize(width: -length, height: 0)
-        case .right: return CGSize(width: length, height: 0)
+            case .up: return CGSize(width: 0, height: -length)
+            case .down: return CGSize(width: 0, height: length)
+            case .left: return CGSize(width: -length, height: 0)
+            case .right: return CGSize(width: length, height: 0)
         }
     }
 
     func labelOffset(length: CGFloat) -> CGSize {
         switch self {
-        case .up: return CGSize(width: -30, height: -length + 5)
-        case .down: return CGSize(width: -40, height: length - 6) // <- changed -5 to +6
-        case .left: return CGSize(width: -length / 2, height: -18)
-        case .right: return CGSize(width: length / 2, height: -18)
+            case .up: return CGSize(width: -30, height: -length + 5)
+            case .down: return CGSize(width: -40, height: length - 6)
+            case .left: return CGSize(width: -length / 2, height: -18)
+            case .right: return CGSize(width: length / 2, height: -18)
         }
     }
 
 }
 
-// MARK: - Arrowhead Shape
 struct ConeArrowHead: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -288,7 +280,6 @@ struct ConeArrowHead: Shape {
     }
 }
 
-// MARK: - Preview
 #Preview {
     ForcesDiagramCard(cardHeight: 700)
 }

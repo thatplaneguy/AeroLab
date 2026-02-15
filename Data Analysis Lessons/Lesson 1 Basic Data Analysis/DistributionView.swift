@@ -26,7 +26,7 @@ struct DistributionView: View {
                 onPrevious: {
                     path.removeLast()
                 },
-                
+
             ) {
                 Text("""
                     The next step after collecting basic measures such as the mean and standard deviation, the next step is to find out how the data is distributed. A distribution describes how frequently different values occur, and in the field of engineering, allow us to model uncertainty, predict behaviour, and inform us to make safer design decisions.
@@ -41,7 +41,7 @@ struct DistributionView: View {
                 .multilineTextAlignment(.leading)
                 .lineSpacing(5)
                 .padding(.vertical, 5)
-                
+
                 VStack {
                     ZStack {
                         CentralLimitView(graphHeight: geo.size.height * 0.35)
@@ -52,7 +52,7 @@ struct DistributionView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 50)
                 .padding(.horizontal, -15)
-                
+
                 Text("""
                     From these graphs, we can see that the sum of all independent events tend towards a normal distribution.
                     
@@ -74,7 +74,7 @@ struct DistributionView: View {
                 .multilineTextAlignment(.leading)
                 .lineSpacing(5)
                 .padding(.vertical, 5)
-                
+
             }
         }
     }

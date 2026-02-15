@@ -7,14 +7,10 @@
 
 import Foundation
 
-// MARK: - Data Source
-
 enum DataSourceType: String, Codable {
     case manual
     case generated
 }
-
-// MARK: - Variables
 
 enum Variable: String, Codable, CaseIterable {
     case wingspan
@@ -25,21 +21,21 @@ enum Variable: String, Codable, CaseIterable {
 
     var name: String {
         switch self {
-        case .wingspan: return "Wingspan"
-        case .mass: return "Mass"
-        case .flightTime: return "Flight Time"
-        case .distance: return "Distance Travelled"
-        case .launchAngle: return "Launch Angle"
+            case .wingspan: return "Wingspan"
+            case .mass: return "Mass"
+            case .flightTime: return "Flight Time"
+            case .distance: return "Distance Travelled"
+            case .launchAngle: return "Launch Angle"
         }
     }
 
     var unit: String {
         switch self {
-        case .wingspan: return "cm"
-        case .mass: return "g"
-        case .flightTime: return "s"
-        case .distance: return "m"
-        case .launchAngle: return "°"
+            case .wingspan: return "cm"
+            case .mass: return "g"
+            case .flightTime: return "s"
+            case .distance: return "m"
+            case .launchAngle: return "°"
         }
     }
 
@@ -48,27 +44,21 @@ enum Variable: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - Data Point
-
 struct DataPoint: Identifiable, Codable {
-    let id = UUID()
+    var id = UUID()
     let x: Double
     let y: Double
     let uncertainty: Double?
 }
 
-// MARK: - Regression Type
 enum RegressionType: String, Codable {
     case linear
     case parabolic
     case sinusoidal
 }
 
-
-// MARK: - Experiment Data
-
 struct ExperimentData: Codable {
-    let id = UUID()
+    var id = UUID()
     let source: DataSourceType
     let independent: String
     let dependent: String

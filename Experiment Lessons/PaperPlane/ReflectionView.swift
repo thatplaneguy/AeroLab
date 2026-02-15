@@ -6,13 +6,6 @@
 //
 
 
-//
-//  ReflectionView.swift
-//  AeroLab
-//
-//  Created by Pranav on 01/01/2026.
-//
-
 import SwiftUI
 
 struct ReflectionView: View {
@@ -35,7 +28,8 @@ struct ReflectionView: View {
             },
 
         ) {
-            Text("""
+            Text(
+                """
                 Congratulations! You have completed the experiment. 
 
                 Take a moment to reflect on what you learned from planning, carrying out, and analyzing your very own paper plane experiment.
@@ -49,7 +43,8 @@ struct ReflectionView: View {
                 You can now view your data visually in the Graph section and explore your flights in the AR Flight Lab. Think about how these insights might apply to real-world aeronautical scenarios.
 
                 Reflection is just as important as the experiment itself.
-                """)
+                """
+            )
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(Color.colorGunMetal)
             .multilineTextAlignment(.leading)

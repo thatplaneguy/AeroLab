@@ -4,6 +4,7 @@
 //
 //  Created by Pranav on 19/11/2025.
 //
+
 import SwiftUI
 
 struct NameEntrySheet: View {
@@ -12,21 +13,20 @@ struct NameEntrySheet: View {
     @State private var tempName: String = ""
     @State private var savePressed = false
     @State private var cancelPressed = false
-
+    
     private let generator = UIImpactFeedbackGenerator(style: .medium)
     private let maxChars = 20
-
+    
     var body: some View {
         VStack(spacing: 28) {
-
+            
             Text("Enter Name")
                 .font(.title2)
                 .fontWeight(.semibold)
                 .foregroundColor(.colorGunMetal)
-
+            
             VStack(alignment: .leading, spacing: 6) {
-
-                // Textfield
+                
                 TextField("Your Name", text: $tempName)
                     .onChange(of: tempName) { newValue in
                         if newValue.count > maxChars {
@@ -40,7 +40,7 @@ struct NameEntrySheet: View {
                             .fill(Color.colorWhite.opacity(0.95))
                             .shadow(color: .black.opacity(0.05), radius: 10, y: 4)
                     )
-
+                
                 HStack {
                     Spacer()
                     Text("\(tempName.count) / \(maxChars)")
@@ -48,15 +48,11 @@ struct NameEntrySheet: View {
                         .foregroundColor(tempName.count >= maxChars - 2 ? .red.opacity(0.8) : .gray)
                 }
                 .padding(.trailing, 4)
-
+                
             }
             .padding(.horizontal, 26)
-
-
-            // Buttons
+            
             HStack(spacing: 18) {
-
-                // Cancel
                 Button {
                     generator.impactOccurred()
                     cancelPressed = true
@@ -78,18 +74,16 @@ struct NameEntrySheet: View {
                         .scaleEffect(cancelPressed ? 0.95 : 1)
                 }
                 .animation(.spring(response: 0.25, dampingFraction: 0.7), value: cancelPressed)
-
-
-                // Save
+                
                 Button {
                     savePressed = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         savePressed = false
-
+                        
                         if !tempName.trimmingCharacters(in: .whitespaces).isEmpty {
                             userName = tempName
                         }
-
+                        
                         generator.impactOccurred()
                         dismiss()
                     }
@@ -109,10 +103,10 @@ struct NameEntrySheet: View {
                 .animation(.spring(response: 0.22, dampingFraction: 0.6), value: savePressed)
                 .disabled(tempName.trimmingCharacters(in: .whitespaces).isEmpty)
                 .opacity(tempName.trimmingCharacters(in: .whitespaces).isEmpty ? 0.5 : 1)
-
+                
             }
             .padding(.horizontal, 26)
-
+            
         }
         .padding(.vertical, 40)
         .onAppear { tempName = userName }

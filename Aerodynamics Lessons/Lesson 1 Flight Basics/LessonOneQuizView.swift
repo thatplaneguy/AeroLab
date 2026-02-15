@@ -8,10 +8,10 @@
 import SwiftUI
 
 struct LessonOneQuizView: View {
-    
+
     @Binding var path: NavigationPath
     @EnvironmentObject var progressManager: ProgressManager
-    
+
     private let lessonOneQuiz = QuizData(
         questions: [
             QuizQuestion(
@@ -26,13 +26,13 @@ struct LessonOneQuizView: View {
             ),
             QuizQuestion(
                 question: "What does Bernoulli's Principle explain?",
-                
+
                 correctAnswer: "As the speed of a fluid increases, pressure decreases",
                 wrongAnswers: ["As the speed of a fluid increases, pressure increases", "Pressure is independent of speed", "Fluids flow from low pressure to high pressure"]
             ),
             QuizQuestion(
                 question: "Why is lift experienced?",
-                
+
                 correctAnswer: "Air moves faster over the top surface than the bottom, creating a pressure difference",
                 wrongAnswers: ["Air moves slower on top than bottom", "There is no pressure difference", "Lift is generated only by thrust"]
             ),
@@ -43,7 +43,7 @@ struct LessonOneQuizView: View {
             )
         ]
     )
-    
+
     var body: some View {
         GeometryReader
         { geo in

@@ -40,11 +40,11 @@ struct AxesView: View {
                 From a top down view, (like a normal arrow), imagine the arrow spinning in a circle, like a clock hand. This is the axis upon which the rudder acts on. Now imagine facing the arrow head from a head on view, and it tilting up and down - these are the elevators. Now, from this same positon, imagine the arrow rotating around the centre of its head (like a spinning log). This is the axis upon which the ailerons.
                 In more scientific terms, the axes are the following: lateral axis, longitudinal axis, and vertical axis.
                 """)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.colorGunMetal)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(5)
-                .padding(.vertical, 5)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(Color.colorGunMetal)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(5)
+            .padding(.vertical, 5)
         }
     }
 }
